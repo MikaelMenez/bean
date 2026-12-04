@@ -2,11 +2,30 @@
 name = "bean"
 version = "0.1.0"
 edition = "2024"
+description = "Gerenciador de toolchains e ferramenta de build para o ecossistema JVM"
 
 [dependencies]
-tokio = { version = "1", features = ["full"] }
-reqwest = { version = "0.12", features = ["json", "stream", "rustls-tls"], default-features = false }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+dirs = "6"
+flate2 = "1"
 futures-util = "0.3"
 indicatif = "0.17"
+quick-xml = "0.37"
+reqwest = { version = "0.12", features = ["json", "stream", "rustls-tls"], default-features = false }
 serde = { version = "1", features = ["derive"] }
-anyhow = "1"
+serde_json = "1"
+sha1 = "0.10"
+sha2 = "0.10"
+tar = "0.4"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+toml = "0.8"
+toml_edit = "0.22"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies]
+junction = "1"
+
+[dev-dependencies]
+tempfile = "3"

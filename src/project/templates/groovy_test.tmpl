@@ -1,0 +1,11 @@
+package {{package}}
+
+import org.junit.jupiter.api.Test
+import static org.junit.jupiter.api.Assertions.assertEquals
+
+class {{test_target}}Test {
+    @Test
+    void greetingReturnsExpectedMessage() {
+        assertEquals("{{expected_greeting}}", {{test_target}}.greeting())
+    }
+}
