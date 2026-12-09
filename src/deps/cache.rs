@@ -1,6 +1,7 @@
 use std::fs::{self, File};
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use futures_util::StreamExt;
@@ -126,13 +127,16 @@ impl MavenCacheClient {
                     return Ok((jar_path, actual_sha));
                 }
                 // Cache divergente do hash esperado no lockfile -> rebaixa.
-            } else if let Ok(stored) = fs::read_to_string(&sha_path)
-                && stored.trim().eq_ignore_ascii_case(&actual_sha)
-            {
-                if let Some(bar) = pb {
-                    bar.inc(1);
+            } else if sha_path.is_file() {
+                if let Ok(stored) = fs::read_to_string(&sha_path)
+                    && stored.trim().eq_ignore_ascii_case(&actual_sha)
+                {
+                    if let Some(bar) = pb {
+                        bar.inc(1);
+                    }
+                    return Ok((jar_path, actual_sha));
                 }
-                return Ok((jar_path, actual_sha));
+                // Sidecar .sha256 divergente do arquivo em cache -> rebaixa para garantir integridade.
             } else {
                 let _ = atomic_write_bytes(&sha_path, actual_sha.as_bytes()).await;
                 if let Some(bar) = pb {
@@ -164,13 +168,13 @@ impl MavenCacheClient {
             let resp = ensure_http_success(resp, &jar_url).await?;
 
             let remote_checksum = self.fetch_remote_checksum(&jar_url).await?;
-            let (actual_sha256, actual_sha1) =
+            let (tmp_jar_path, actual_sha256, actual_sha1) =
                 stream_to_temp_and_hash(resp, &jar_path).await?;
 
             if let Some(exp_256) = expected_sha256.filter(|s| !s.is_empty())
                 && !actual_sha256.eq_ignore_ascii_case(exp_256)
             {
-                let _ = fs::remove_file(&jar_path);
+                let _ = tokio::fs::remove_file(&tmp_jar_path).await;
                 return Err(BeanError::ArtifactChecksumMismatch {
                     algo: "SHA-256".to_string(),
                     filename: coord.jar_filename(),
@@ -182,7 +186,7 @@ impl MavenCacheClient {
             if let Some(remote) = remote_checksum {
                 match remote {
                     RemoteChecksum::Sha256(exp) if !actual_sha256.eq_ignore_ascii_case(&exp) => {
-                        let _ = fs::remove_file(&jar_path);
+                        let _ = tokio::fs::remove_file(&tmp_jar_path).await;
                         return Err(BeanError::ArtifactChecksumMismatch {
                             algo: "SHA-256".to_string(),
                             filename: coord.jar_filename(),
@@ -191,7 +195,7 @@ impl MavenCacheClient {
                         });
                     }
                     RemoteChecksum::Sha1(exp) if !actual_sha1.eq_ignore_ascii_case(&exp) => {
-                        let _ = fs::remove_file(&jar_path);
+                        let _ = tokio::fs::remove_file(&tmp_jar_path).await;
                         return Err(BeanError::ArtifactChecksumMismatch {
                             algo: "SHA-1".to_string(),
                             filename: coord.jar_filename(),
@@ -203,6 +207,10 @@ impl MavenCacheClient {
                 }
             }
 
+            if let Err(err) = tokio::fs::rename(&tmp_jar_path, &jar_path).await {
+                let _ = tokio::fs::remove_file(&tmp_jar_path).await;
+                return Err(BeanError::Io(err));
+            }
             atomic_write_bytes(&sha_path, actual_sha256.as_bytes()).await?;
             if let Some(bar) = pb {
                 bar.inc(1);
@@ -249,7 +257,7 @@ enum RemoteChecksum {
 async fn stream_to_temp_and_hash(
     resp: reqwest::Response,
     final_path: &Path,
-) -> Result<(String, String), BeanError> {
+) -> Result<(PathBuf, String, String), BeanError> {
     let parent = final_path
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -290,13 +298,9 @@ async fn stream_to_temp_and_hash(
         return Err(err);
     }
 
-    tokio::fs::rename(&tmp_path, final_path)
-        .await
-        .map_err(BeanError::Io)?;
-
     let h256 = format_sha256_hex(&sha256.finalize());
     let h1 = format_sha256_hex(&sha1.finalize());
-    Ok((h256, h1))
+    Ok((tmp_path, h256, h1))
 }
 
 async fn atomic_write_bytes(path: &Path, bytes: &[u8]) -> Result<(), BeanError> {
@@ -346,12 +350,15 @@ fn extract_hex_token(input: &str, expected_len: usize) -> Option<String> {
         .map(|tok| tok.to_ascii_lowercase())
 }
 
+static CACHE_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
+
 fn unique_tmp_name(prefix: &str) -> String {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_nanos();
-    format!(".{prefix}.tmp.{}.{nanos}", std::process::id())
+    let seq = CACHE_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+    format!(".{prefix}.tmp.{}.{nanos}.{seq}", std::process::id())
 }
 
 #[cfg(test)]

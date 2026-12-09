@@ -148,11 +148,16 @@ impl PomRegistry {
             }
         }
 
+        let mut child_bom_managed: HashMap<GroupArtifact, ManagedEntry> = HashMap::new();
         for bom_coord in bom_coords {
             let bom = self.load_effective(client, &bom_coord, ancestors).await?;
             for (ga, entry) in bom.managed {
-                managed.entry(ga).or_insert(entry);
+                child_bom_managed.entry(ga).or_insert(entry);
             }
+        }
+        // BOMs importados pelo filho sobrescrevem <dependencyManagement> herdado do pai.
+        for (ga, entry) in child_bom_managed {
+            managed.insert(ga, entry);
         }
 
         // Entradas locais em <dependencyManagement> sobrescrevem BOMs e pai.
@@ -299,6 +304,11 @@ pub async fn resolve_and_lock(
     )
     .await?;
 
+    let winning_coords: HashMap<GroupArtifact, MavenCoord> = resolved_map
+        .iter()
+        .map(|(ga, node)| (ga.clone(), node.coord.clone()))
+        .collect();
+
     let nodes: Vec<ResolvedNode> = resolved_map.into_values().collect();
     let jar_targets: Vec<&ResolvedNode> =
         nodes.iter().filter(|n| n.packaging != "pom").collect();
@@ -351,7 +361,12 @@ pub async fn resolve_and_lock(
         let deps = node
             .children
             .into_iter()
-            .map(|c| c.to_string())
+            .map(|c| {
+                winning_coords
+                    .get(&c.group_artifact())
+                    .unwrap_or(&c)
+                    .to_string()
+            })
             .collect();
         packages.push(LockedPackage {
             group: node.coord.group,
@@ -608,5 +623,25 @@ mod tests {
         // A e B presentes sem loop infinito.
         assert!(map.contains_key(&GroupArtifact::parse("com.ex:a").unwrap()));
         assert!(map.contains_key(&GroupArtifact::parse("com.ex:b").unwrap()));
+
+        // O lockfile gerado após conflito Nearest-Wins deve estar consistente com o manifesto.
+        let mut deps = std::collections::BTreeMap::new();
+        deps.insert(
+            "com.ex:a".to_string(),
+            crate::project::DependencySpec::Detailed(crate::project::DetailedDependency {
+                version: "1.0".to_string(),
+                excludes: vec!["com.ex:d".to_string()],
+                optional: false,
+            }),
+        );
+        deps.insert(
+            "com.ex:c".to_string(),
+            crate::project::DependencySpec::Simple("2.0".to_string()),
+        );
+        let manifest = crate::project::Manifest {
+            dependencies: deps,
+            ..Default::default()
+        };
+        assert!(lock.is_synced_with(&manifest));
     }
 }

@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::fs;
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
 
@@ -56,6 +57,8 @@ impl Default for Lockfile {
     }
 }
 
+static LOCK_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
+
 impl Lockfile {
     pub fn from_file(path: &Path) -> Result<Self, BeanError> {
         let content = fs::read_to_string(path).map_err(BeanError::Io)?;
@@ -81,13 +84,15 @@ impl Lockfile {
             .unwrap_or_else(|| Path::new("."));
         fs::create_dir_all(parent).map_err(BeanError::Io)?;
 
+        let seq = LOCK_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
         let tmp_name = format!(
-            ".Bean.lock.tmp.{}.{}",
+            ".Bean.lock.tmp.{}.{}.{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap_or_default()
-                .as_nanos()
+                .as_nanos(),
+            seq
         );
         let tmp_path = parent.join(tmp_name);
         fs::write(&tmp_path, content.as_bytes()).map_err(BeanError::Io)?;

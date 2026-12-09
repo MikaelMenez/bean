@@ -436,6 +436,26 @@ fn resolve_active_jdk(
     get_current_global_jdk(paths)?.ok_or(BeanError::NoActiveJdk)
 }
 
+/// Resolve a JDK ativa com precedência estrita:
+/// 1) `--jdk <SPEC>` na CLI;
+/// 2) `[toolchain].jdk` no `Bean.toml` local/ancestral;
+/// 3) symlink/junction global `~/.bean/current`.
+pub fn resolve_jdk_with_precedence(
+    paths: &BeanPaths,
+    config: &GlobalConfig,
+    cli_jdk_override: Option<&str>,
+    start_dir: &Path,
+) -> Result<InstalledJdk, BeanError> {
+    let installed = list_installed_jdks(paths)?;
+
+    if let Some(raw_spec) = cli_jdk_override {
+        let spec = JdkSpec::parse(raw_spec)?;
+        return resolve_installed_jdk(&installed, &spec, &config.default_distribution, true);
+    }
+
+    resolve_active_jdk(paths, config, start_dir, &installed)
+}
+
 fn resolve_active_jdk_best_effort(
     paths: &BeanPaths,
     config: &GlobalConfig,

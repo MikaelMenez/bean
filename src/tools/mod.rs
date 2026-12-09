@@ -87,6 +87,36 @@ pub fn resolve_tool_binary_with_paths(
     resolve_tool_binary_in_dir(tool, &active.path, target_os)
 }
 
+/// Retorna a instalação ativa da ferramenta (respeitando `Bean.toml` > `~/.bean/tools/<tool>/current`).
+pub fn resolve_active_tool_install(
+    paths: &BeanPaths,
+    tool: ToolKind,
+    project_root: Option<&Path>,
+) -> Result<Option<InstalledTool>, BeanError> {
+    let start_dir = match project_root {
+        Some(p) => p.to_path_buf(),
+        None => std::env::current_dir().map_err(BeanError::Io)?,
+    };
+    let installed = list_installed_tools(paths, Some(tool))?;
+    resolve_active_tool(paths, &start_dir, tool, &installed)
+}
+
+/// Retorna todos os diretórios `bin/` de ferramentas atualmente ativas para o projeto/ambiente.
+pub fn collect_active_tool_bin_dirs(
+    paths: &BeanPaths,
+    project_root: &Path,
+) -> Result<Vec<PathBuf>, BeanError> {
+    let mut dirs = Vec::new();
+    for tool in ToolKind::all() {
+        let installed = list_installed_tools(paths, Some(tool))?;
+        if let Some(active) = resolve_active_tool_best_effort(paths, project_root, tool, &installed)
+        {
+            dirs.push(active.bin_dir);
+        }
+    }
+    Ok(dirs)
+}
+
 async fn handle_list(
     paths: &BeanPaths,
     config: &GlobalConfig,

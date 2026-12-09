@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use clap::{Args, Parser, Subcommand, ValueEnum};
 
 /// Gerenciador de toolchains e ferramenta de build para o ecossistema JVM.
@@ -27,6 +29,25 @@ pub enum Commands {
 
     /// Atualiza as dependências do projeto e regenera o Bean.lock
     Update,
+
+    /// Compila o projeto JVM e gera o artefato JAR em target/
+    Build(BuildArgs),
+
+    /// Executa a aplicação JVM ou um script definido em [scripts]
+    Run(RunArgs),
+
+    /// Executa diretamente um arquivo .jar usando a JDK gerenciada pelo bean
+    Exec(ExecArgs),
+
+    /// Executa a suíte de testes do projeto (JUnit 5 / clojure.test)
+    Test(TestArgs),
+
+    /// Remove o diretório target/ do projeto atual
+    Clean,
+
+    /// Atualiza o binário bean para a versão mais recente (ou versão especificada)
+    #[command(name = "self-update")]
+    SelfUpdate(SelfUpdateArgs),
 
     /// Gerencia distribuições e versões de JDKs isoladas em ~/.bean/jdks/
     Jdk(JdkArgs),
@@ -62,6 +83,92 @@ pub struct SyncArgs {
     /// Falha imediatamente se o Bean.lock estiver desatualizado em relação ao Bean.toml
     #[arg(long)]
     pub locked: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct BuildArgs {
+    /// Gera build de produção (inclui empacotamento Fat JAR)
+    #[arg(long)]
+    pub release: bool,
+
+    /// Gera um Uber-JAR/Fat JAR em target/<nome>-<versao>-all.jar
+    #[arg(long)]
+    pub fat: bool,
+
+    /// Ignora o estado incremental e força recompilação completa
+    #[arg(long)]
+    pub no_incremental: bool,
+
+    /// Sobrescreve a JDK usada no build (ex: temurin@21, 17)
+    #[arg(long)]
+    pub jdk: Option<String>,
+}
+
+#[derive(Debug, Args)]
+pub struct RunArgs {
+    /// Usa artefato/modo release ao compilar antes da execução
+    #[arg(long)]
+    pub release: bool,
+
+    /// Sobrescreve a JDK usada na compilação e execução
+    #[arg(long)]
+    pub jdk: Option<String>,
+
+    /// Executa um script declarado em [scripts] no Bean.toml
+    #[arg(long)]
+    pub script: Option<String>,
+
+    /// Pula a etapa de compilação antes de executar
+    #[arg(long)]
+    pub no_build: bool,
+
+    /// Sobrescreve a classe principal (main_class) do projeto
+    #[arg(long)]
+    pub main: Option<String>,
+
+    /// Argumentos repassados para a aplicação após `--`
+    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+    pub args: Vec<String>,
+}
+
+#[derive(Debug, Args)]
+pub struct ExecArgs {
+    /// Caminho do arquivo .jar a ser executado
+    pub jar_path: PathBuf,
+
+    /// Sobrescreve a JDK usada na execução (ex: graalvm@21)
+    #[arg(long)]
+    pub jdk: Option<String>,
+
+    /// Classe principal quando o JAR não define Main-Class no manifesto
+    #[arg(long)]
+    pub main: Option<String>,
+
+    /// Argumento adicional passado à JVM (pode ser repetido)
+    #[arg(long = "jvm-arg")]
+    pub jvm_args: Vec<String>,
+
+    /// Argumentos repassados para a aplicação após `--`
+    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+    pub args: Vec<String>,
+}
+
+#[derive(Debug, Args)]
+pub struct TestArgs {
+    /// Filtro de nomes de classe/teste a executar
+    #[arg(long)]
+    pub filter: Option<String>,
+
+    /// Sobrescreve a JDK usada na compilação e execução dos testes
+    #[arg(long)]
+    pub jdk: Option<String>,
+}
+
+#[derive(Debug, Args)]
+pub struct SelfUpdateArgs {
+    /// Tag da release desejada (ex: v0.2.0 ou 0.2.0). Se omitida, baixa a última release.
+    #[arg(long)]
+    pub version: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]

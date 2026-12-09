@@ -187,12 +187,42 @@ pub fn parse_pom(xml: &str, context: &str) -> Result<ParsedPom, BeanError> {
                         _ => {}
                     },
 
-                    [.., "dependency", "exclusions", "exclusion", field] => match *field {
+                    [
+                        "project",
+                        "dependencies",
+                        "dependency",
+                        "exclusions",
+                        "exclusion",
+                        field,
+                    ]
+                    | [
+                        "project",
+                        "dependencyManagement",
+                        "dependencies",
+                        "dependency",
+                        "exclusions",
+                        "exclusion",
+                        field,
+                    ] => match *field {
                         "groupId" => cur_dep.cur_ex_group = val.clone(),
                         "artifactId" => cur_dep.cur_ex_artifact = val.clone(),
                         _ => {}
                     },
-                    [.., "dependency", "exclusions", "exclusion"] => {
+                    [
+                        "project",
+                        "dependencies",
+                        "dependency",
+                        "exclusions",
+                        "exclusion",
+                    ]
+                    | [
+                        "project",
+                        "dependencyManagement",
+                        "dependencies",
+                        "dependency",
+                        "exclusions",
+                        "exclusion",
+                    ] => {
                         if !cur_dep.cur_ex_group.is_empty() && !cur_dep.cur_ex_artifact.is_empty() {
                             cur_dep.exclusions.push(GroupArtifact {
                                 group: std::mem::take(&mut cur_dep.cur_ex_group),

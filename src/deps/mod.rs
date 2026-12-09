@@ -9,6 +9,8 @@ use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use futures_util::stream::{self, StreamExt};
 use indicatif::{ProgressBar, ProgressStyle};
 use toml_edit::{DocumentMut, Item, Table, Value};
@@ -28,10 +30,10 @@ const MAX_CONCURRENT_JARS: usize = 16;
 pub async fn run_add(args: AddArgs) -> Result<(), BeanError> {
     let paths = BeanPaths::resolve()?;
     let cwd = std::env::current_dir().map_err(BeanError::Io)?;
-    let (project_root, _manifest) = Manifest::discover(&cwd)?;
+    let (project_root, manifest) = Manifest::discover(&cwd)?;
     let manifest_path = project_root.join("Bean.toml");
 
-    let extra_repos: Vec<String> = manifest.repositories.values().cloned().collect();
+    let extra_repos = read_ordered_repo_urls(&manifest_path, &manifest);
     let client = MavenCacheClient::new(paths.clone(), &extra_repos)?;
 
     let raw_toml = fs::read_to_string(&manifest_path).map_err(BeanError::Io)?;
@@ -115,7 +117,7 @@ pub async fn run_remove(args: RemoveArgs) -> Result<(), BeanError> {
     atomic_write_text(&manifest_path, &doc.to_string())?;
 
     let updated_manifest = Manifest::from_file(&manifest_path)?;
-    let extra_repos: Vec<String> = updated_manifest.repositories.values().cloned().collect();
+    let extra_repos = read_ordered_repo_urls(&manifest_path, &updated_manifest);
     let client = MavenCacheClient::new(paths, &extra_repos)?;
 
     let lockfile = resolve_manifest_to_lockfile(&project_root, &updated_manifest, &client).await?;
@@ -131,7 +133,7 @@ pub async fn run_remove(args: RemoveArgs) -> Result<(), BeanError> {
 pub async fn run_sync(args: SyncArgs) -> Result<(), BeanError> {
     let paths = BeanPaths::resolve()?;
     let cwd = std::env::current_dir().map_err(BeanError::Io)?;
-    let (project_root, _manifest) = Manifest::discover(&cwd)?;
+    let (project_root, manifest) = Manifest::discover(&cwd)?;
 
     let lockfile = sync_project_dependencies(&project_root, &manifest, &paths, args.locked, false).await?;
     println!(
@@ -145,7 +147,7 @@ pub async fn run_sync(args: SyncArgs) -> Result<(), BeanError> {
 pub async fn run_update() -> Result<(), BeanError> {
     let paths = BeanPaths::resolve()?;
     let cwd = std::env::current_dir().map_err(BeanError::Io)?;
-    let (project_root, _manifest) = Manifest::discover(&cwd)?;
+    let (project_root, manifest) = Manifest::discover(&cwd)?;
 
     let lockfile = sync_project_dependencies(&project_root, &manifest, &paths, false, true).await?;
     println!(
@@ -207,7 +209,7 @@ async fn sync_project_dependencies(
     locked: bool,
     force_resolve: bool,
 ) -> Result<Lockfile, BeanError> {
-    let extra_repos: Vec<String> = manifest.repositories.values().cloned().collect();
+    let extra_repos = read_ordered_repo_urls(&project_root.join("Bean.toml"), manifest);
     let client = MavenCacheClient::new(paths.clone(), &extra_repos)?;
     let lock_path = project_root.join("Bean.lock");
 
@@ -288,7 +290,6 @@ async fn resolve_manifest_to_lockfile(
 fn build_root_deps(
     ordered_keys: &[String],
     map: &BTreeMap<String, DependencySpec>,
-    scope: &str,
 ) -> Result<Vec<RootDependency>, BeanError> {
     let mut roots = Vec::with_capacity(ordered_keys.len());
     for key in ordered_keys {
@@ -341,6 +342,27 @@ fn read_ordered_root_keys(manifest_path: &Path, manifest: &Manifest) -> (Vec<Str
     )
 }
 
+/// Lê as URLs de `[repositories]` preservando a ordem declarada em `Bean.toml`.
+fn read_ordered_repo_urls(manifest_path: &Path, manifest: &Manifest) -> Vec<String> {
+    if let Ok(content) = fs::read_to_string(manifest_path)
+        && let Ok(doc) = content.parse::<DocumentMut>()
+        && let Some(table) = doc.get("repositories").and_then(|i| i.as_table())
+    {
+        let mut urls: Vec<String> = table
+            .iter()
+            .filter_map(|(_, item)| item.as_str().map(ToString::to_string))
+            .collect();
+        for url in manifest.repositories.values() {
+            if !urls.contains(url) {
+                urls.push(url.clone());
+            }
+        }
+        return urls;
+    }
+
+    manifest.repositories.values().cloned().collect()
+}
+
 fn upsert_toml_dependency(
     doc: &mut DocumentMut,
     section: &str,
@@ -385,14 +407,17 @@ fn remove_toml_dependency(doc: &mut DocumentMut, section: &str, key: &str) -> bo
     removed
 }
 
+static TOML_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
+
 fn atomic_write_text(path: &Path, content: &str) -> Result<(), BeanError> {
     let normalized = content.replace("\r\n", "\n");
     let parent = path
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or_else(|| Path::new("."));
+    let seq = TOML_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
     let tmp_name = format!(
-        ".{}.tmp.{}.{}",
+        ".{}.tmp.{}.{}.{}",
         path.file_name()
             .and_then(|s| s.to_str())
             .unwrap_or("Bean.toml"),
@@ -400,7 +425,8 @@ fn atomic_write_text(path: &Path, content: &str) -> Result<(), BeanError> {
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default()
-            .as_nanos()
+            .as_nanos(),
+        seq
     );
     let tmp_path = parent.join(tmp_name);
     fs::write(&tmp_path, normalized.as_bytes()).map_err(BeanError::Io)?;

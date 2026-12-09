@@ -158,6 +158,33 @@ pub enum BeanError {
     #[error("Erro ao montar variável PATH do ambiente: {0}")]
     JoinPaths(#[from] std::env::JoinPathsError),
 
+    #[error("Arquivo JAR não encontrado: '{0}'")]
+    JarNotFound(PathBuf),
+
+    #[error("Nenhuma classe principal configurada. Defina `project.main_class` no Bean.toml ou passe `--main <CLASSE>`.")]
+    MissingMainClass,
+
+    #[error("Script '{0}' não encontrado na seção [scripts] do Bean.toml.")]
+    ScriptNotFound(String),
+
+    #[error("Falha na compilação ({compiler}): código de saída {code}.")]
+    CompilationFailed { compiler: String, code: i32 },
+
+    #[error("Nenhum framework de testes suportado encontrado (adicione `org.junit.jupiter:junit-jupiter` em [dev-dependencies] ou utilize `clojure.test`).")]
+    NoTestFrameworkDetected,
+
+    #[error("Erro de empacotamento ZIP/JAR ({context}): {message}")]
+    ZipPackage { context: String, message: String },
+
+    #[error("Não há suporte de distribuição pré-compilada para a plataforma {0}.")]
+    UnsupportedReleaseTarget(String),
+
+    #[error("Release '{tag}' não encontrada ou sem ativo '{asset}'.")]
+    ReleaseAssetNotFound { tag: String, asset: String },
+
+    #[error("Processo filho encerrado com código {code}.")]
+    SubprocessExit { code: i32 },
+
     #[error("Erro de E/S: {0}")]
     Io(#[from] std::io::Error),
 }
