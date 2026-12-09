@@ -181,9 +181,23 @@ detect_profile_file() {
     esac
 }
 
+build_bean_path_colon() {
+    printf '%s' "$INSTALL_DIR:$BEAN_HOME/current/bin:$BEAN_HOME/tools/kotlin/current/bin:$BEAN_HOME/tools/scala/current/bin:$BEAN_HOME/tools/clojure/current/bin:$BEAN_HOME/tools/groovy/current/bin"
+}
+
 configure_shell_path() {
     jdk_bin="$BEAN_HOME/current/bin"
-    if path_contains "$INSTALL_DIR" && path_contains "$jdk_bin"; then
+    kotlin_bin="$BEAN_HOME/tools/kotlin/current/bin"
+    scala_bin="$BEAN_HOME/tools/scala/current/bin"
+    clojure_bin="$BEAN_HOME/tools/clojure/current/bin"
+    groovy_bin="$BEAN_HOME/tools/groovy/current/bin"
+
+    if path_contains "$INSTALL_DIR" \
+        && path_contains "$jdk_bin" \
+        && path_contains "$kotlin_bin" \
+        && path_contains "$scala_bin" \
+        && path_contains "$clojure_bin" \
+        && path_contains "$groovy_bin"; then
         return 0
     fi
 
@@ -202,20 +216,22 @@ configure_shell_path() {
         cat >>"$profile_file" <<EOF
 
 $marker
-set -gx PATH "$INSTALL_DIR" "$jdk_bin" \$PATH
+set -gx PATH "$INSTALL_DIR" "$jdk_bin" "$kotlin_bin" "$scala_bin" "$clojure_bin" "$groovy_bin" \$PATH
 # <<< bean toolchain PATH <<<
 EOF
     else
+        bean_paths="$(build_bean_path_colon)"
         cat >>"$profile_file" <<EOF
 
 $marker
-export PATH="$INSTALL_DIR:$jdk_bin:\$PATH"
+export PATH="$bean_paths:\$PATH"
 # <<< bean toolchain PATH <<<
 EOF
     fi
 
     log "PATH atualizado em $profile_file"
     UPDATED_PROFILE="$profile_file"
+    UPDATED_SHELL="$shell_name"
 }
 
 main() {
@@ -224,6 +240,7 @@ main() {
     need_cmd tar
     need_cmd mktemp
     need_cmd awk
+    need_cmd find
 
     target="$(detect_target)"
     tag="$(resolve_version)"
@@ -246,23 +263,30 @@ main() {
     verify_sha256 "$archive_path" "$sha_path"
 
     tar -xzf "$archive_path" -C "$extract_dir"
-    [ -f "$extract_dir/bean" ] || err "binário 'bean' não encontrado dentro do pacote $archive_name"
+    extracted_bin="$(find "$extract_dir" -maxdepth 2 -type f -name 'bean' | head -n 1)"
+    [ -n "$extracted_bin" ] && [ -f "$extracted_bin" ] || err "binário 'bean' não encontrado dentro do pacote $archive_name"
 
     mkdir -p "$INSTALL_DIR" "$BEAN_HOME/jdks" "$BEAN_HOME/tools" "$BEAN_HOME/cache"
     tmp_bin="$INSTALL_DIR/.bean.tmp.$$"
-    cp "$extract_dir/bean" "$tmp_bin"
+    cp "$extracted_bin" "$tmp_bin"
     chmod 0755 "$tmp_bin"
     mv "$tmp_bin" "$INSTALL_DIR/bean"
 
     UPDATED_PROFILE=""
+    UPDATED_SHELL=""
     configure_shell_path
 
     log ""
     log "bean $tag instalado com sucesso em $INSTALL_DIR/bean"
     if [ -n "$UPDATED_PROFILE" ]; then
-        log "Reinicie o terminal ou execute: . \"$UPDATED_PROFILE\""
+        if [ "$UPDATED_SHELL" = "fish" ]; then
+            log "Reinicie o terminal ou execute: source \"$UPDATED_PROFILE\""
+        else
+            log "Reinicie o terminal ou execute: . \"$UPDATED_PROFILE\""
+        fi
     elif ! path_contains "$INSTALL_DIR"; then
-        log "Adicione ao seu PATH: export PATH=\"$INSTALL_DIR:$BEAN_HOME/current/bin:\$PATH\""
+        bean_paths="$(build_bean_path_colon)"
+        log "Adicione ao seu PATH: export PATH=\"$bean_paths:\$PATH\""
     fi
 }
 
