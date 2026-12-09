@@ -28,13 +28,13 @@ O **`bean`** reúne em um único binário nativo e estático (inspirado em ferra
 ### Linux e macOS
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/MikaelMenez/bean/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/MikaelMenez/bean/master/install.sh | sh
 ```
 
 ### Windows (PowerShell)
 
 ```powershell
-irm https://raw.githubusercontent.com/MikaelMenez/bean/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/MikaelMenez/bean/master/install.ps1 | iex
 ```
 
 Depois de instalar, inicialize uma JDK e crie seu primeiro projeto:
