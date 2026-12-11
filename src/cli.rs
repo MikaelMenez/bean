@@ -18,6 +18,9 @@ pub enum Commands {
     /// Inicializa um projeto Bean no diretório atual
     Init(InitArgs),
 
+    /// Migra um projeto Maven ou Gradle existente para Bean.toml e Bean.lock
+    Import(ImportArgs),
+
     /// Adiciona uma ou mais dependências Maven ao Bean.toml e atualiza o Bean.lock
     Add(AddArgs),
 
@@ -341,4 +344,27 @@ pub enum ShellKind {
     Zsh,
     Fish,
     Powershell,
+}
+
+#[derive(Debug, Args)]
+pub struct ImportArgs {
+    /// Diretório raiz do projeto a ser importado (padrão: diretório atual)
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
+
+    /// Analisa o projeto e exibe o Bean.toml e resumo sem gravar arquivos em disco
+    #[arg(long)]
+    pub dry_run: bool,
+
+    /// Sobrescreve um Bean.toml já existente no diretório
+    #[arg(long)]
+    pub force: bool,
+
+    /// Gera apenas o Bean.toml, sem disparar a resolução de dependências (Bean.lock)
+    #[arg(long)]
+    pub no_sync: bool,
+
+    /// Mantém os arquivos originais (pom.xml / build.gradle*) no diretório (padrão: true)
+    #[arg(long, default_value_t = true, action = clap::ArgAction::SetTrue)]
+    pub keep_legacy: bool,
 }

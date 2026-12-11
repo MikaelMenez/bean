@@ -46,6 +46,14 @@ cd meu-app
 bean run
 ```
 
+Ou migre um projeto Maven/Gradle existente em segundos:
+
+```bash
+cd meu-projeto-maven-ou-gradle
+bean import
+bean run
+```
+
 ---
 
 ## Índice da Documentação (`docs/`)
@@ -59,6 +67,7 @@ bean run
 | [05. Ferramentas JVM](./docs/05-ferramentas-jvm.md) | Gerenciamento de compiladores Kotlin, Scala 3, Clojure e Groovy via `bean tools` |
 | [06. Manifesto e Lockfile](./docs/06-manifesto-e-lockfile.md) | Referência completa do `Bean.toml`, resolução de conflitos no `Bean.lock`, BOMs e `--locked` |
 | [07. Build e Execução](./docs/07-build-e-execucao.md) | Pipeline incremental, compilação poliglota, Fat JAR, `bean run`, `bean exec`, `bean test` e `bean clean` |
+| [08. Migração Maven e Gradle](./docs/08-migracao-maven-gradle.md) | Migração automática de projetos Maven (`pom.xml`) e Gradle (`build.gradle` / `build.gradle.kts`) via `bean import` |
 
 ---
 

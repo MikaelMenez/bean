@@ -23,6 +23,9 @@ async fn main() -> Result<()> {
     let res: Result<()> = match cli.command {
         Commands::New(new_args) => project::run_new(new_args).map_err(Into::into),
         Commands::Init(init_args) => project::run_init(init_args).map_err(Into::into),
+        Commands::Import(import_args) => project::importer::run_import(import_args)
+            .await
+            .map_err(Into::into),
         Commands::Add(add_args) => deps::run_add(add_args).await.map_err(Into::into),
         Commands::Remove(remove_args) => deps::run_remove(remove_args).await.map_err(Into::into),
         Commands::Sync(sync_args) => deps::run_sync(sync_args).await.map_err(Into::into),

@@ -1,3 +1,4 @@
+pub mod importer;
 pub mod manifest;
 pub mod scaffold;
 
