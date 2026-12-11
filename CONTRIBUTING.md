@@ -1,80 +1,98 @@
-# Contribuindo para o Bean
+# Contribuindo para o `bean`
 
-Obrigado pelo interesse em contribuir com o **`bean`**! Este guia descreve como organizar seu ambiente de desenvolvimento, executar os testes e manter a compatibilidade multiplataforma (**Linux**, **macOS** e **Windows**).
+Obrigado pelo interesse em contribuir para o **`bean`**! Este guia descreve a estrutura do repositório, como configurar o ambiente de desenvolvimento, os padrões de código e o fluxo de Pull Requests.
 
 ---
 
-## Estrutura do Projeto em Rust
+## Estrutura do Cargo Workspace
 
-O `bean` é construído em **Rust (Edition 2024)** como um crate único modularizado em `src/`, separando claramente cada domínio funcional:
+O `bean` é organizado como um Cargo Workspace em Rust com cinco crates principais, cada um com responsabilidade bem definida:
 
 ```text
-src/
-├── main.rs            # Ponto de entrada assíncrono (tokio) e roteamento de comandos
-├── cli.rs             # Definição de subcomandos e argumentos via clap (derive)
-├── config.rs          # Resolução de caminhos (~/.bean/ / %USERPROFILE%\.bean\) e config.toml
-├── platform.rs        # Detecção de SO, arquitetura e libc (glibc vs musl) em runtime
-├── fs_util.rs         # Downloads com streaming/SHA-256, extração atômica e symlinks/junctions
-├── error.rs           # Erros de domínio estruturados com thiserror
-├── self_update.rs     # Autoatualização do binário via GitHub Releases
-├── project/           # Esquema estrito do Bean.toml e scaffolding (bean new / bean init)
-├── jdk/               # Cliente Foojay Disco API e gerenciamento de JDKs (bean jdk)
-├── tools/             # Provedores para Kotlin, Scala, Clojure e Groovy (bean tools)
-├── deps/              # Parser .pom, resolvedor Nearest-Wins, cache global e Bean.lock
-└── builder/           # Build incremental, pipeline poliglota, Fat JAR e runners (build/run/exec/test)
+bean/
+├── Cargo.toml                  # Manifesto do workspace
+├── crates/
+│   ├── bean-cli/               # Interface de linha de comando (clap), subcomandos e formatação de saída
+│   ├── bean-core/              # Esquema do Bean.toml, detecção de plataforma em runtime e abstrações de FS
+│   ├── bean-tools/             # Integração com Foojay Disco API e providers de compiladores (Kotlin, Scala, etc.)
+│   ├── bean-deps/              # Parser de .pom, resolução transitiva nearest-wins, cache global e Bean.lock
+│   └── bean-builder/           # Engine de compilação incremental, merge de Fat JAR e runner de processos JVM
+└── docs/                       # Documentação oficial em Markdown
 ```
 
 ---
 
-## Compilando e Testando Localmente
+## Configurando o Ambiente Local
 
 ### Pré-requisitos
 
-- Toolchain Rust estável (1.85+ recomendado para Edition 2024): instale via [rustup](https://rustup.rs/).
-- Não é necessário OpenSSL nem bibliotecas C externas: todas as conexões HTTPS usam `rustls-tls`.
+- **Rust** (MSRV: `1.80+`, recomendado `stable` mais recente via [rustup](https://rustup.rs/))
+- **Git**
 
-### Comandos Principais
+### Compilando e Executando Testes
+
+Clone o repositório e compile o workspace completo:
 
 ```bash
-# Compila em modo debug
+git clone https://github.com/mikaelmenezes/bean.git
+cd bean
 cargo build
-
-# Executa toda a suíte de testes unitários e de integração offline
-cargo test
-
-# Gera binário otimizado de release
-cargo build --release
 ```
 
-> [!TIP]
-> Os testes em `src/deps/`, `src/jdk/`, `src/tools/` e `src/builder/` utilizam diretórios temporários (`tempfile`) e caches simulados para rodar rapidamente sem depender de acesso à rede.
+Para executar a suíte de testes unitários e de integração de todos os crates:
+
+```bash
+cargo test --workspace
+```
+
+Para rodar o binário em desenvolvimento diretamente:
+
+```bash
+cargo run --bin bean -- --help
+```
+
+Antes de abrir um Pull Request, garanta que a formatação e os lints passam sem avisos:
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+```
 
 ---
 
-## Diretrizes de Compatibilidade Multiplataforma
+## Requisitos de Compatibilidade Multiplataforma
 
-Como o `bean` oferece suporte nativo a **Linux**, **macOS** e **Windows**, toda contribuição deve respeitar as seguintes regras:
+O `bean` oferece suporte nativo de primeira classe para **Linux**, **macOS** e **Windows**. Todo código adicionado ao workspace deve respeitar as seguintes regras:
 
-1. **Caminhos agnósticos de SO:** Use sempre `std::path::{Path, PathBuf}` e `.join(...)`. Nunca concatene caminhos com `/` ou `\` manualmente em operações de sistema de arquivos (exceto ao normalizar entradas internas de arquivos `.zip`/`.jar`, que devem sempre usar `/`).
-2. **Classpath e `PATH`:** Utilize `std::env::join_paths` (que aplica `:` no Unix e `;` no Windows) para construir `-cp` e variáveis de ambiente.
-3. **Abstrações específicas de plataforma:** Não utilize APIs exclusivas de Unix (`std::os::unix::*`) ou Windows (`std::os::windows::*`) sem isolá-las atrás de `#[cfg(unix)]` / `#[cfg(windows)]`.
-4. **Links de diretório:** Para `~/.bean/current` e links de ferramentas, utilize os helpers de `src/fs_util.rs` (`create_dir_link` / `remove_dir_link`), que empregam symlinks no Unix e NTFS Junctions no Windows (sem exigir privilégios de Administrador).
-5. **Escrita atômica e bloqueio de arquivos:** Escreva arquivos de cache, lockfiles e manifests em arquivos temporários no mesmo diretório antes de chamar `rename`. Abra arquivos `.jar` em cache em modo somente leitura para evitar *file locks* no Windows.
+1. **Não use APIs exclusivas de Unix sem `#[cfg(...)]`:** Operações com `std::os::unix` (como permissões POSIX ou symlinks) devem sempre ter implementação alternativa para `#[cfg(windows)]` (por exemplo, NTFS Junctions) em `bean-core`.
+2. **Caminhos de arquivo:** Utilize `std::path::Path` e `PathBuf` em vez de concatenar strings com `/` ou `\`.
+3. **Variáveis de ambiente e `PATH`:** Use `std::env::split_paths` e `std::env::join_paths` para manipular listas de diretórios no `PATH` ou `CLASSPATH`.
+4. **Detecção de runtime no Linux:** O binário oficial do Linux é compilado com `musl` estático, mas as JDKs baixadas precisam corresponder à `libc` do host (`glibc` ou `musl`). Nunca assuma que a `libc` do binário é a mesma do sistema operacional hospedeiro.
 
 ---
 
-## Padrão de Commits e Fluxo de Pull Request
+## Padrão de Commits
 
-Recomendamos seguir o formato **Conventional Commits** para manter o histórico legível:
+Adotamos o padrão [Conventional Commits](https://www.conventionalcommits.org/) para manter o histórico legível e automatizar changelogs:
 
-- `feat(deps): ...` — novas funcionalidades
-- `fix(builder): ...` — correções de bugs
-- `docs: ...` — melhorias na documentação
-- `refactor(jdk): ...` — refatorações sem alteração de comportamento
-- `test: ...` — adição ou ajuste de testes
+- `feat(escopo): descrição curta` — Nova funcionalidade (ex: `feat(deps): add BOM import resolution`)
+- `fix(escopo): descrição curta` — Correção de bug (ex: `fix(cli): handle spaces in Windows JAVA_HOME`)
+- `docs: descrição curta` — Alterações apenas na documentação
+- `refactor(escopo): descrição curta` — Refatoração sem mudança de comportamento
+- `test(escopo): descrição curta` — Adição ou correção de testes
+- `chore: descrição curta` — Tarefas de manutenção, CI ou dependências
 
-### Checklist antes de abrir um PR
+---
 
-1. Garanta que `cargo test` passe integralmente sem novos warnings.
-2. Verifique se novos subcomandos ou flags estão documentados em `README.md` e nos guias em `docs/`.
-3. Descreva claramente o problema resolvido e os cenários testados na descrição do Pull Request.
+## Fluxo de Pull Requests
+
+1. Faça um **fork** do repositório e crie uma branch a partir da `main` (`git checkout -b feat/minha-feature`).
+2. Implemente suas alterações acompanhadas de testes unitários ou de integração.
+3. Verifique `cargo test --workspace`, `cargo fmt` e `cargo clippy`.
+4. Abra o Pull Request descrevendo **o que** foi alterado e **por quê**, referenciando issues relacionadas quando aplicável.
+
+---
+
+## Licença
+
+Ao contribuir para o `bean`, você concorda que suas contribuições serão licenciadas sob a [Licença MIT](./LICENSE).
