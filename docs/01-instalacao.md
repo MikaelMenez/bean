@@ -13,7 +13,7 @@ O `bean` é distribuído como um **binário único estático** sem dependências
 ### Linux e macOS
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mikaelmenezes/bean/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/mikaelmenezes/bean/master/install.sh | sh
 ```
 
 O script detecta automaticamente a arquitetura (`x86_64` ou `aarch64`), baixa o binário correspondente para `~/.bean/bin/bean` e adiciona o diretório ao seu perfil de shell (`~/.bashrc`, `~/.zshrc` ou `~/.profile`).
@@ -21,7 +21,7 @@ O script detecta automaticamente a arquitetura (`x86_64` ou `aarch64`), baixa o 
 ### Windows (PowerShell)
 
 ```powershell
-irm https://raw.githubusercontent.com/mikaelmenezes/bean/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/mikaelmenezes/bean/master/install.ps1 | iex
 ```
 
 O script instala o executável em `%USERPROFILE%\.bean\bin\bean.exe` e atualiza a variável de ambiente `PATH` do usuário automaticamente.

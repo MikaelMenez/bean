@@ -2,9 +2,9 @@
 .SYNOPSIS
     Instalador oficial do bean para Windows (PowerShell 5.1 e PowerShell 7+).
 .EXAMPLE
-    irm https://raw.githubusercontent.com/MikaelMenez/bean/main/install.ps1 | iex
+    irm https://raw.githubusercontent.com/mikaelmenezes/bean/master/install.ps1 | iex
 .EXAMPLE
-    $env:BEAN_VERSION = "v0.1.0"; irm https://raw.githubusercontent.com/MikaelMenez/bean/main/install.ps1 | iex
+    $env:BEAN_VERSION = "v0.1.0"; irm https://raw.githubusercontent.com/mikaelmenezes/bean/master/install.ps1 | iex
 #>
 
 [CmdletBinding()]
@@ -21,7 +21,7 @@ try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 }
 
-$Repo = if ($env:BEAN_REPO) { $env:BEAN_REPO } else { "MikaelMenez/bean" }
+$Repo = if ($env:BEAN_REPO) { $env:BEAN_REPO } else { "mikaelmenezes/bean" }
 $BeanHome = if ($env:BEAN_HOME) { $env:BEAN_HOME } else { Join-Path $env:USERPROFILE ".bean" }
 $InstallDir = if ($env:BEAN_INSTALL_DIR) { $env:BEAN_INSTALL_DIR } else { Join-Path $BeanHome "bin" }
 

@@ -28,13 +28,13 @@ O `bean` substitui a combinação fragmentada de **SDKMAN! + Maven/Gradle + scri
 ### Linux e macOS
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mikaelmenezes/bean/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/mikaelmenezes/bean/master/install.sh | sh
 ```
 
 ### Windows (PowerShell)
 
 ```powershell
-irm https://raw.githubusercontent.com/mikaelmenezes/bean/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/mikaelmenezes/bean/master/install.ps1 | iex
 ```
 
 Após instalar, crie e execute seu primeiro projeto:

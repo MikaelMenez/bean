@@ -1,8 +1,8 @@
 #!/bin/sh
 # Instalador oficial do bean para Linux e macOS (POSIX sh).
 # Uso:
-#   curl -fsSL https://raw.githubusercontent.com/MikaelMenez/bean/main/install.sh | sh
-#   BEAN_VERSION=v0.1.0 curl -fsSL https://raw.githubusercontent.com/MikaelMenez/bean/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/mikaelmenezes/bean/master/install.sh | sh
+#   BEAN_VERSION=v0.1.0 curl -fsSL https://raw.githubusercontent.com/mikaelmenezes/bean/master/install.sh | sh
 
 set -eu
 
