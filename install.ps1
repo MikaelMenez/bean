@@ -42,6 +42,61 @@ function Install-Bean {
         }
     }
 
+    function Test-VcRedistInstalled {
+        param([string]$Target)
+
+        $regArch = if ($Target -like "aarch64*") { "ARM64" } else { "X64" }
+        $regPath = "HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\$regArch"
+        if (Test-Path $regPath) {
+            $installed = (Get-ItemProperty -Path $regPath -Name "Installed" -ErrorAction SilentlyContinue).Installed
+            if ($installed -eq 1) {
+                return $true
+            }
+        }
+
+        $vcDll = Join-Path $env:SystemRoot "System32\vcruntime140.dll"
+        return (Test-Path $vcDll)
+    }
+
+    function Ensure-VcRedist {
+        param(
+            [string]$Target,
+            [string]$WorkingDir
+        )
+
+        if (Test-VcRedistInstalled -Target $Target) {
+            return
+        }
+
+        Write-Host "Dependência ausente: Microsoft Visual C++ Redistributable. Instalando..."
+
+        $isArm64 = $Target -like "aarch64*"
+        $wingetId = if ($isArm64) { "Microsoft.VCRedist.2015+.arm64" } else { "Microsoft.VCRedist.2015+.x64" }
+
+        $wingetCmd = Get-Command "winget" -ErrorAction SilentlyContinue
+        if ($wingetCmd) {
+            & winget install --id $wingetId --exact --silent --accept-package-agreements --accept-source-agreements
+            if ($LASTEXITCODE -eq 0 -or $LASTEXITCODE -eq 3010) {
+                Write-Host "Visual C++ Redistributable instalado via winget."
+                return
+            }
+            Write-Host "Aviso: winget retornou código $LASTEXITCODE. Tentando instalador direto da Microsoft..."
+        }
+
+        $redistFile = if ($isArm64) { "vc_redist.arm64.exe" } else { "vc_redist.x64.exe" }
+        $redistUrl = "https://aka.ms/vs/17/release/$redistFile"
+        $redistPath = Join-Path $WorkingDir $redistFile
+
+        Invoke-WebRequest -Uri $redistUrl -OutFile $redistPath -Headers @{ "User-Agent" = "bean-installer" } -UseBasicParsing
+        $proc = Start-Process -FilePath $redistPath -ArgumentList "/install", "/quiet", "/norestart" -Wait -PassThru
+
+        if ($proc.ExitCode -ne 0 -and $proc.ExitCode -ne 3010) {
+            throw "Falha ao instalar o Visual C++ Redistributable (código $($proc.ExitCode)). Instale manualmente a partir de $redistUrl."
+        }
+
+        Write-Host "Visual C++ Redistributable instalado com sucesso."
+    }
+
     function Resolve-ReleaseTag {
         param([string]$Requested)
 
@@ -115,6 +170,8 @@ function Install-Bean {
     New-Item -ItemType Directory -Force -Path $TempDir | Out-Null
 
     try {
+        Ensure-VcRedist -Target $Target -WorkingDir $TempDir
+
         $ArchivePath = Join-Path $TempDir $ArchiveName
         $ShaPath = Join-Path $TempDir "$ArchiveName.sha256"
         $ExtractDir = Join-Path $TempDir "extract"
