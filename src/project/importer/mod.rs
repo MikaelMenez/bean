@@ -6,7 +6,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use crate::cli::ImportArgs;
+use crate::cli::{ImportArgs, ImportCleanArgs, ImportCommand};
 use crate::config::BeanPaths;
 use crate::deps::sync_project_dependencies;
 use crate::error::BeanError;
@@ -113,36 +113,56 @@ pub struct ImportOutcome {
     pub written_path: Option<PathBuf>,
 }
 
-/// Executa `bean import [PATH] [OPTIONS]`.
-pub async fn run_import(args: ImportArgs) -> Result<(), BeanError> {
-    let root = if args.path.is_absolute() {
-        args.path.clone()
-    } else {
-        std::env::current_dir()
-            .map_err(BeanError::Io)?
-            .join(&args.path)
-    };
+/// Executa os subcomandos de `bean import`.
+pub async fn run_import_command(command: ImportCommand) -> Result<(), BeanError> {
+    match command {
+        ImportCommand::Migrate(args) => run_import(args, false).await,
+        ImportCommand::Keep(args) => run_import(args, true).await,
+        ImportCommand::Clean(args) => run_import_clean(args),
+    }
+}
 
+fn resolve_project_root(path: &Path) -> Result<PathBuf, BeanError> {
+    let root = if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        std::env::current_dir().map_err(BeanError::Io)?.join(path)
+    };
     if !root.is_dir() {
         return Err(BeanError::InvalidInput(format!(
             "Diretório de projeto não encontrado: {}",
             root.display()
         )));
     }
+    Ok(root)
+}
+
+fn run_import_clean(args: ImportCleanArgs) -> Result<(), BeanError> {
+    let root = resolve_project_root(&args.path)?;
+    let removed = remove_legacy_files(&root)?;
+    if removed.is_empty() {
+        println!("Nenhum arquivo legado encontrado em {}.", root.display());
+    } else {
+        println!("Arquivos legados removidos: {}.", removed.join(", "));
+    }
+    Ok(())
+}
+
+/// Executa `bean import <migrate|keep> [PATH] [OPTIONS]`.
+pub async fn run_import(args: ImportArgs, keep_legacy: bool) -> Result<(), BeanError> {
+    let root = resolve_project_root(&args.path)?;
 
     let outcome = import_project(&root, args.dry_run, args.force)?;
 
     if args.dry_run {
-        println!("=== [dry-run] Bean.toml que seria gerado ===\n");
         println!("{}", outcome.rendered_toml);
     } else if let Some(path) = &outcome.written_path {
-        println!("Bean.toml gerado em {}", path.display());
+        println!("Bean.toml gerado em {}.", path.display());
     }
 
     print_report(&outcome.report);
 
     if !args.dry_run && !args.no_sync {
-        println!("\nSincronizando dependências e gerando Bean.lock...");
         let paths = BeanPaths::resolve()?;
         let lockfile =
             sync_project_dependencies(&root, &outcome.manifest, &paths, false, false).await?;
@@ -152,7 +172,47 @@ pub async fn run_import(args: ImportArgs) -> Result<(), BeanError> {
         );
     }
 
+    if !args.dry_run && !keep_legacy {
+        let removed = remove_legacy_files(&root)?;
+        if !removed.is_empty() {
+            println!("Arquivos legados removidos: {}.", removed.join(", "));
+        }
+    }
+
     Ok(())
+}
+
+fn remove_legacy_files(root: &Path) -> Result<Vec<String>, BeanError> {
+    const LEGACY_FILES: &[&str] = &[
+        "pom.xml",
+        "mvnw",
+        "mvnw.cmd",
+        "build.gradle",
+        "build.gradle.kts",
+        "settings.gradle",
+        "settings.gradle.kts",
+        "gradle.properties",
+        "gradlew",
+        "gradlew.bat",
+    ];
+    const LEGACY_DIRS: &[&str] = &[".mvn", "gradle", ".gradle"];
+
+    let mut removed = Vec::new();
+    for file in LEGACY_FILES {
+        let p = root.join(file);
+        if p.is_file() {
+            fs::remove_file(&p).map_err(BeanError::Io)?;
+            removed.push((*file).to_string());
+        }
+    }
+    for dir in LEGACY_DIRS {
+        let p = root.join(dir);
+        if p.is_dir() {
+            fs::remove_dir_all(&p).map_err(BeanError::Io)?;
+            removed.push(format!("{dir}/"));
+        }
+    }
+    Ok(removed)
 }
 
 pub fn import_project(
@@ -275,47 +335,46 @@ fn atomic_write_text(path: &Path, content: &str) -> Result<(), BeanError> {
 }
 
 fn print_report(report: &ImportReport) {
-    println!("\n=== Resumo da Importação ===");
-    println!("Sistema detectado : {}", report.build_system);
-
     let mut tc_parts = Vec::new();
     if let Some(jdk) = &report.toolchain.jdk {
-        tc_parts.push(format!("jdk = \"{jdk}\""));
+        tc_parts.push(format!("jdk={jdk}"));
     }
     if let Some(kt) = &report.toolchain.kotlin {
-        tc_parts.push(format!("kotlin = \"{kt}\""));
+        tc_parts.push(format!("kotlin={kt}"));
     }
     if let Some(sc) = &report.toolchain.scala {
-        tc_parts.push(format!("scala = \"{sc}\""));
+        tc_parts.push(format!("scala={sc}"));
     }
     if let Some(gr) = &report.toolchain.groovy {
-        tc_parts.push(format!("groovy = \"{gr}\""));
+        tc_parts.push(format!("groovy={gr}"));
     }
-    if tc_parts.is_empty() {
-        println!("Toolchain         : (padrão)");
+    let tc_summary = if tc_parts.is_empty() {
+        "padrão".to_string()
     } else {
-        println!("Toolchain         : {}", tc_parts.join(", "));
-    }
+        tc_parts.join(", ")
+    };
 
     println!(
-        "Dependências      : {} compile/runtime, {} test",
-        report.dependencies_count, report.dev_dependencies_count
-    );
-    if report.repositories_count > 0 {
-        println!("Repositórios      : {}", report.repositories_count);
-    }
-
-    if !report.warnings.is_empty() {
-        println!("\nAvisos:");
-        for w in &report.warnings {
-            println!("  - {w}");
+        "Importado de {} (toolchain: {}; dependências: {} compile/runtime, {} test{}).",
+        report.build_system,
+        tc_summary,
+        report.dependencies_count,
+        report.dev_dependencies_count,
+        if report.repositories_count > 0 {
+            format!(", {} repositórios", report.repositories_count)
+        } else {
+            String::new()
         }
+    );
+
+    for w in &report.warnings {
+        eprintln!("Aviso: {w}");
     }
 
     if !report.unmigrated_items.is_empty() {
-        println!("\nItens não migrados / para revisão:");
+        eprintln!("Itens não migrados / para revisão:");
         for item in &report.unmigrated_items {
-            println!("  - {item}");
+            eprintln!("  - {item}");
         }
     }
 }
@@ -605,5 +664,58 @@ dependencies {
         let forced = import_project(dir.path(), false, true).unwrap();
         assert!(forced.written_path.is_some());
         assert!(fs::read_to_string(dir.path().join("Bean.toml")).unwrap().contains("name = \"demo\""));
+    }
+
+    #[test]
+    fn imports_gradle_spring_boot_managed_dependencies() {
+        let dir = TempDir::new().unwrap();
+        fs::write(
+            dir.path().join("build.gradle.kts"),
+            r#"
+plugins {
+    kotlin("jvm") version "2.4.21"
+    id("org.springframework.boot") version "4.2.0"
+}
+
+dependencies {
+    implementation("org.springframework.boot:spring-boot-starter")
+    implementation("org.jetbrains.kotlin:kotlin-reflect")
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+"#,
+        )
+        .unwrap();
+
+        let outcome = import_project(dir.path(), true, false).unwrap();
+        assert_eq!(
+            outcome
+                .manifest
+                .dependencies
+                .get("org.springframework.boot:spring-boot-starter")
+                .map(|d| d.version()),
+            Some("4.2.0")
+        );
+        assert_eq!(
+            outcome
+                .manifest
+                .dependencies
+                .get("org.jetbrains.kotlin:kotlin-reflect")
+                .map(|d| d.version()),
+            Some("2.4.21")
+        );
+        assert_eq!(
+            outcome
+                .manifest
+                .dev_dependencies
+                .get("org.springframework.boot:spring-boot-starter-test")
+                .map(|d| d.version()),
+            Some("4.2.0")
+        );
+        assert!(outcome
+            .report
+            .unmigrated_items
+            .iter()
+            .any(|item| item.contains("org.junit.platform:junit-platform-launcher")));
     }
 }

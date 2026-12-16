@@ -424,6 +424,55 @@ fn local_name_string(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()
 }
 
+/// Extrai a versão com timestamp de um `maven-metadata.xml` de `-SNAPSHOT`.
+pub fn parse_snapshot_version(xml: &str, snapshot_version: &str) -> Option<String> {
+    let base = snapshot_version.strip_suffix("-SNAPSHOT")?;
+    let mut reader = Reader::from_str(xml);
+    reader.config_mut().trim_text(true);
+
+    let mut stack: Vec<String> = Vec::new();
+    let mut text_buf = String::new();
+    let mut timestamp: Option<String> = None;
+    let mut build_number: Option<String> = None;
+
+    loop {
+        match reader.read_event() {
+            Ok(Event::Start(e)) => {
+                stack.push(local_name_string(e.local_name().as_ref()));
+                text_buf.clear();
+            }
+            Ok(Event::Text(e)) => {
+                if let Ok(unescaped) = e.unescape() {
+                    text_buf.push_str(&unescaped);
+                }
+            }
+            Ok(Event::End(_)) => {
+                let val = text_buf.trim().to_string();
+                let path: Vec<&str> = stack.iter().map(String::as_str).collect();
+                match path.as_slice() {
+                    ["metadata", "versioning", "snapshot", "timestamp"] if !val.is_empty() => {
+                        timestamp = Some(val);
+                    }
+                    ["metadata", "versioning", "snapshot", "buildNumber"] if !val.is_empty() => {
+                        build_number = Some(val);
+                    }
+                    _ => {}
+                }
+                stack.pop();
+                text_buf.clear();
+            }
+            Ok(Event::Eof) => break,
+            Err(_) => return None,
+            _ => {}
+        }
+    }
+
+    match (timestamp, build_number) {
+        (Some(ts), Some(bn)) => Some(format!("{base}-{ts}-{bn}")),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -511,6 +560,24 @@ mod tests {
         assert_eq!(
             parse_maven_metadata(xml, "meta").unwrap().as_deref(),
             Some("2.0.16")
+        );
+    }
+
+    #[test]
+    fn parses_snapshot_metadata_timestamp_and_build_number() {
+        let xml = r#"
+        <metadata>
+          <versioning>
+            <snapshot>
+              <timestamp>20250101.120000</timestamp>
+              <buildNumber>3</buildNumber>
+            </snapshot>
+          </versioning>
+        </metadata>
+        "#;
+        assert_eq!(
+            parse_snapshot_version(xml, "1.2.3-SNAPSHOT").as_deref(),
+            Some("1.2.3-20250101.120000-3")
         );
     }
 }

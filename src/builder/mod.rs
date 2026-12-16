@@ -121,6 +121,7 @@ pub async fn run_run(args: RunArgs) -> Result<(), BeanError> {
     let raw_main = args
         .main
         .or_else(|| manifest.project.as_ref().and_then(|p| p.main_class.clone()))
+        .or_else(|| infer_main_class(&outcome.classes_dir))
         .ok_or(BeanError::MissingMainClass)?;
 
     let mut run_cp = Vec::with_capacity(outcome.classpath.len() + 1);
@@ -621,6 +622,218 @@ fn is_uncompiled_clojure_entrypoint(
         return false;
     }
     !class_exists(classes_dir, main_class)
+}
+
+/// Infers the main class by scanning `classes_dir` for `.class` files that declare
+/// `public static void main(String[])`. Returns `Some(fqcn)` only when a single
+/// unambiguous entry point is found.
+fn infer_main_class(classes_dir: &Path) -> Option<String> {
+    if !classes_dir.is_dir() {
+        return None;
+    }
+    let mut candidates = Vec::new();
+    collect_main_classes(classes_dir, classes_dir, &mut candidates);
+    if candidates.len() == 1 {
+        candidates.pop()
+    } else {
+        None
+    }
+}
+
+fn collect_main_classes(root: &Path, dir: &Path, candidates: &mut Vec<String>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            collect_main_classes(root, &path, candidates);
+        } else if path.extension().and_then(|e| e.to_str()) == Some("class") {
+            let file_name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+            if file_name == "module-info.class" || file_name == "package-info.class" {
+                continue;
+            }
+            if let Ok(bytes) = std::fs::read(&path) {
+                if class_has_main_method(&bytes) {
+                    if let Ok(rel) = path.strip_prefix(root) {
+                        let fqcn = rel
+                            .with_extension("")
+                            .components()
+                            .filter_map(|c| c.as_os_str().to_str())
+                            .collect::<Vec<_>>()
+                            .join(".");
+                        if !fqcn.is_empty() {
+                            candidates.push(fqcn);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn class_has_main_method(bytes: &[u8]) -> bool {
+    let mut pos = 0usize;
+    let read_u8 = |p: &mut usize| -> Option<u8> {
+        let b = *bytes.get(*p)?;
+        *p += 1;
+        Some(b)
+    };
+    let read_u16 = |p: &mut usize| -> Option<u16> {
+        let hi = *bytes.get(*p)? as u16;
+        let lo = *bytes.get(*p + 1)? as u16;
+        *p += 2;
+        Some((hi << 8) | lo)
+    };
+    let read_u32 = |p: &mut usize| -> Option<u32> {
+        let b0 = *bytes.get(*p)? as u32;
+        let b1 = *bytes.get(*p + 1)? as u32;
+        let b2 = *bytes.get(*p + 2)? as u32;
+        let b3 = *bytes.get(*p + 3)? as u32;
+        *p += 4;
+        Some((b0 << 24) | (b1 << 16) | (b2 << 8) | b3)
+    };
+
+    if read_u32(&mut pos) != Some(0xCAFE_BABE) {
+        return false;
+    }
+    let _minor = match read_u16(&mut pos) {
+        Some(v) => v,
+        None => return false,
+    };
+    let _major = match read_u16(&mut pos) {
+        Some(v) => v,
+        None => return false,
+    };
+    let cp_count = match read_u16(&mut pos) {
+        Some(v) => v as usize,
+        None => return false,
+    };
+
+    let mut utf8_pool: Vec<Option<String>> = vec![None; cp_count];
+    let mut idx = 1usize;
+    while idx < cp_count {
+        let tag = match read_u8(&mut pos) {
+            Some(t) => t,
+            None => return false,
+        };
+        match tag {
+            1 => {
+                let len = match read_u16(&mut pos) {
+                    Some(l) => l as usize,
+                    None => return false,
+                };
+                let end = pos.checked_add(len).filter(|&e| e <= bytes.len());
+                let Some(end) = end else { return false };
+                utf8_pool[idx] = std::str::from_utf8(&bytes[pos..end]).ok().map(str::to_string);
+                pos = end;
+            }
+            3 | 4 | 9 | 10 | 11 | 12 | 17 | 18 => {
+                pos = match pos.checked_add(4) {
+                    Some(p) if p <= bytes.len() => p,
+                    _ => return false,
+                };
+            }
+            5 | 6 => {
+                pos = match pos.checked_add(8) {
+                    Some(p) if p <= bytes.len() => p,
+                    _ => return false,
+                };
+                idx += 1;
+            }
+            7 | 8 | 16 | 19 | 20 => {
+                pos = match pos.checked_add(2) {
+                    Some(p) if p <= bytes.len() => p,
+                    _ => return false,
+                };
+            }
+            15 => {
+                pos = match pos.checked_add(3) {
+                    Some(p) if p <= bytes.len() => p,
+                    _ => return false,
+                };
+            }
+            _ => return false,
+        }
+        idx += 1;
+    }
+
+    // access_flags, this_class, super_class
+    pos = match pos.checked_add(6) {
+        Some(p) if p <= bytes.len() => p,
+        _ => return false,
+    };
+
+    let interfaces_count = match read_u16(&mut pos) {
+        Some(c) => c as usize,
+        None => return false,
+    };
+    pos = match pos.checked_add(interfaces_count * 2) {
+        Some(p) if p <= bytes.len() => p,
+        _ => return false,
+    };
+
+    let skip_attributes = |p: &mut usize| -> bool {
+        let Some(attr_count) = read_u16(p) else {
+            return false;
+        };
+        for _ in 0..attr_count {
+            if read_u16(p).is_none() {
+                return false;
+            }
+            let Some(attr_len) = read_u32(p) else {
+                return false;
+            };
+            *p = match p.checked_add(attr_len as usize) {
+                Some(next) if next <= bytes.len() => next,
+                _ => return false,
+            };
+        }
+        true
+    };
+
+    let fields_count = match read_u16(&mut pos) {
+        Some(c) => c as usize,
+        None => return false,
+    };
+    for _ in 0..fields_count {
+        pos = match pos.checked_add(6) {
+            Some(p) if p <= bytes.len() => p,
+            _ => return false,
+        };
+        if !skip_attributes(&mut pos) {
+            return false;
+        }
+    }
+
+    let methods_count = match read_u16(&mut pos) {
+        Some(c) => c as usize,
+        None => return false,
+    };
+    for _ in 0..methods_count {
+        let Some(access_flags) = read_u16(&mut pos) else {
+            return false;
+        };
+        let Some(name_idx) = read_u16(&mut pos) else {
+            return false;
+        };
+        let Some(desc_idx) = read_u16(&mut pos) else {
+            return false;
+        };
+        // ACC_PUBLIC (0x0001) | ACC_STATIC (0x0008)
+        if (access_flags & 0x0009) == 0x0009 {
+            let name = utf8_pool.get(name_idx as usize).and_then(|o| o.as_deref());
+            let desc = utf8_pool.get(desc_idx as usize).and_then(|o| o.as_deref());
+            if name == Some("main") && desc == Some("([Ljava/lang/String;)V") {
+                return true;
+            }
+        }
+        if !skip_attributes(&mut pos) {
+            return false;
+        }
+    }
+
+    false
 }
 
 #[cfg(test)]

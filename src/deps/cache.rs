@@ -70,7 +70,7 @@ impl MavenCacheClient {
     /// Obtém o `.pom` (do cache local em O(1) ou via rede) retornando `(xml, repo_url)`.
     pub async fn fetch_pom_xml(&self, coord: &MavenCoord) -> Result<(String, String), BeanError> {
         let poms_root = self.paths.cache_poms_dir();
-        let pom_path = coord.cache_pom_path(&poms_root);
+        let pom_path = coord.safe_cache_pom_path(&poms_root)?;
         let repo_sidecar = pom_path.with_extension("pom.repo");
 
         if pom_path.is_file() {
@@ -84,7 +84,8 @@ impl MavenCacheClient {
         }
 
         for repo in &self.repos {
-            let url = coord.pom_url(repo);
+            let resolved_ver = self.resolve_snapshot_version(coord, repo).await;
+            let url = coord.pom_url_with_version(repo, &resolved_ver);
             let resp = self.http.get(&url).send().await?;
             if resp.status() == reqwest::StatusCode::NOT_FOUND {
                 continue;
@@ -111,8 +112,8 @@ impl MavenCacheClient {
         pb: Option<&ProgressBar>,
     ) -> Result<(PathBuf, String), BeanError> {
         let jars_root = self.paths.cache_jars_dir();
-        let jar_path = coord.cache_jar_path(&jars_root);
-        let sha_path = coord.cache_jar_sha256_path(&jars_root);
+        let jar_path = coord.safe_cache_jar_path(&jars_root)?;
+        let sha_path = coord.safe_cache_jar_sha256_path(&jars_root)?;
 
         if jar_path.is_file() {
             let actual_sha = compute_file_sha256_readonly(&jar_path)?;
@@ -160,7 +161,8 @@ impl MavenCacheClient {
         }
 
         for repo in &repo_order {
-            let jar_url = coord.jar_url(repo);
+            let resolved_ver = self.resolve_snapshot_version(coord, repo).await;
+            let jar_url = coord.jar_url_with_version(repo, &resolved_ver);
             let resp = self.http.get(&jar_url).send().await?;
             if resp.status() == reqwest::StatusCode::NOT_FOUND {
                 continue;
@@ -221,6 +223,25 @@ impl MavenCacheClient {
         Err(BeanError::MavenArtifactNotFound {
             coord: coord.to_string(),
         })
+    }
+
+    async fn resolve_snapshot_version(&self, coord: &MavenCoord, repo: &str) -> String {
+        if !coord.is_snapshot() {
+            return coord.version.clone();
+        }
+        let meta_url = coord.snapshot_metadata_url(repo);
+        if let Ok(resp) = self.http.get(&meta_url).send().await {
+            if resp.status().is_success() {
+                if let Ok(xml) = resp.text().await {
+                    if let Some(ts_ver) =
+                        crate::deps::pom::parse_snapshot_version(&xml, &coord.version)
+                    {
+                        return ts_ver;
+                    }
+                }
+            }
+        }
+        coord.version.clone()
     }
 
     async fn fetch_remote_checksum(

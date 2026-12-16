@@ -103,11 +103,11 @@ impl PomRegistry {
         let parsed = parse_pom(&xml, &coord.to_string())?;
 
         let parent_eff = if let Some(parent_ref) = &parsed.parent {
-            let parent_coord = MavenCoord::new(
+            let parent_coord = MavenCoord::try_new(
                 &parent_ref.group_id,
                 &parent_ref.artifact_id,
                 &parent_ref.version,
-            );
+            )?;
             Some(
                 self.load_effective(client, &parent_coord, ancestors)
                     .await?,
@@ -143,7 +143,7 @@ impl PomRegistry {
                 let a = interpolate_properties(&m.artifact_id, &properties);
                 if let Some(v_raw) = &m.version {
                     let v = interpolate_properties(v_raw, &properties);
-                    bom_coords.push(MavenCoord::new(g, a, v));
+                    bom_coords.push(MavenCoord::try_new(g, a, v)?);
                 }
             }
         }
@@ -155,9 +155,9 @@ impl PomRegistry {
                 child_bom_managed.entry(ga).or_insert(entry);
             }
         }
-        // BOMs importados pelo filho sobrescrevem <dependencyManagement> herdado do pai.
+        // No Maven, <dependencyManagement> herdado do pai tem prioridade sobre BOMs importados no filho.
         for (ga, entry) in child_bom_managed {
-            managed.insert(ga, entry);
+            managed.entry(ga).or_insert(entry);
         }
 
         // Entradas locais em <dependencyManagement> sobrescrevem BOMs e pai.
@@ -204,7 +204,10 @@ impl PomRegistry {
             );
         }
 
-        let mut dependencies = Vec::new();
+        let mut dependencies: Vec<EffectiveDep> = parent_eff
+            .as_ref()
+            .map(|p| p.dependencies.clone())
+            .unwrap_or_default();
         for dep in &parsed.dependencies {
             let g = interpolate_properties(&dep.group_id, &properties);
             let a = interpolate_properties(&dep.artifact_id, &properties);
@@ -222,6 +225,10 @@ impl PomRegistry {
                 .or_else(|| mgmt.and_then(|m| m.version.clone()));
 
             let Some(version) = raw_ver else {
+                eprintln!(
+                    "Aviso: dependência {}:{} em {} não possui <version> nem gerenciamento; ignorando.",
+                    g, a, coord
+                );
                 continue;
             };
 
@@ -250,13 +257,22 @@ impl PomRegistry {
                 }
             }
 
-            dependencies.push(EffectiveDep {
-                coord: MavenCoord::new(g, a, normalize_version(&version)),
+            let effective_dep = EffectiveDep {
+                coord: MavenCoord::try_new(g, a, normalize_version(&version))?,
                 scope,
                 optional: dep.optional,
                 classifier: dep.classifier.clone(),
                 exclusions,
-            });
+            };
+            if let Some(existing) = dependencies.iter_mut().find(|d| {
+                d.coord.group == effective_dep.coord.group
+                    && d.coord.artifact == effective_dep.coord.artifact
+                    && d.classifier == effective_dep.classifier
+            }) {
+                *existing = effective_dep;
+            } else {
+                dependencies.push(effective_dep);
+            }
         }
 
         Ok(EffectivePom {
@@ -643,5 +659,94 @@ mod tests {
             ..Default::default()
         };
         assert!(lock.is_synced_with(&manifest));
+    }
+
+    #[tokio::test]
+    async fn inherits_parent_dependencies_and_parent_dep_mgmt_beats_child_bom() {
+        let tmp = tempfile::tempdir().unwrap();
+        let paths = BeanPaths::from_root(tmp.path().to_path_buf());
+        let client = MavenCacheClient::new(paths.clone(), &[]).unwrap();
+
+        let poms = [
+            (
+                "com.ex",
+                "parent",
+                "1.0",
+                r#"<project>
+                    <dependencyManagement>
+                        <dependencies>
+                            <dependency><groupId>com.ex</groupId><artifactId>managed-lib</artifactId><version>1.0</version></dependency>
+                        </dependencies>
+                    </dependencyManagement>
+                    <dependencies>
+                        <dependency><groupId>com.ex</groupId><artifactId>inherited-lib</artifactId><version>1.0</version></dependency>
+                    </dependencies>
+                </project>"#,
+            ),
+            (
+                "com.ex",
+                "bom",
+                "1.0",
+                r#"<project><packaging>pom</packaging>
+                    <dependencyManagement>
+                        <dependencies>
+                            <dependency><groupId>com.ex</groupId><artifactId>managed-lib</artifactId><version>2.0</version></dependency>
+                        </dependencies>
+                    </dependencyManagement>
+                </project>"#,
+            ),
+            (
+                "com.ex",
+                "child",
+                "1.0",
+                r#"<project>
+                    <parent><groupId>com.ex</groupId><artifactId>parent</artifactId><version>1.0</version></parent>
+                    <dependencyManagement>
+                        <dependencies>
+                            <dependency><groupId>com.ex</groupId><artifactId>bom</artifactId><version>1.0</version><type>pom</type><scope>import</scope></dependency>
+                        </dependencies>
+                    </dependencyManagement>
+                    <dependencies>
+                        <dependency><groupId>com.ex</groupId><artifactId>managed-lib</artifactId></dependency>
+                    </dependencies>
+                </project>"#,
+            ),
+            ("com.ex", "inherited-lib", "1.0", "<project></project>"),
+            ("com.ex", "managed-lib", "1.0", "<project></project>"),
+            ("com.ex", "managed-lib", "2.0", "<project></project>"),
+        ];
+
+        for (g, a, v, xml) in poms {
+            let c = MavenCoord::new(g, a, v);
+            let pom_p = c.cache_pom_path(&paths.cache_poms_dir());
+            std::fs::create_dir_all(pom_p.parent().unwrap()).unwrap();
+            std::fs::write(&pom_p, xml).unwrap();
+            if a != "parent" && a != "bom" {
+                let jar_p = c.cache_jar_path(&paths.cache_jars_dir());
+                std::fs::create_dir_all(jar_p.parent().unwrap()).unwrap();
+                std::fs::write(&jar_p, b"jar").unwrap();
+            }
+        }
+
+        let roots = vec![RootDependency {
+            coord: MavenCoord::new("com.ex", "child", "1.0"),
+            excludes: HashSet::new(),
+        }];
+        let lock = resolve_and_lock(&client, roots, vec![])
+            .await
+            .unwrap();
+        let map: HashMap<GroupArtifact, _> = lock
+            .package
+            .iter()
+            .map(|p| (p.group_artifact(), p))
+            .collect();
+
+        // Dependência declarada no POM pai deve ser herdada.
+        assert!(map.contains_key(&GroupArtifact::parse("com.ex:inherited-lib").unwrap()));
+        // dependencyManagement do pai (1.0) deve vencer o BOM importado no filho (2.0).
+        assert_eq!(
+            map[&GroupArtifact::parse("com.ex:managed-lib").unwrap()].version,
+            "1.0"
+        );
     }
 }

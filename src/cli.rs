@@ -19,7 +19,11 @@ pub enum Commands {
     Init(InitArgs),
 
     /// Migra um projeto Maven ou Gradle existente para Bean.toml e Bean.lock
-    Import(ImportArgs),
+    /// Migra um projeto Maven ou Gradle existente para Bean.toml e Bean.lock
+    Import {
+        #[command(subcommand)]
+        command: ImportCommand,
+    },
 
     /// Adiciona uma ou mais dependências Maven ao Bean.toml e atualiza o Bean.lock
     Add(AddArgs),
@@ -346,6 +350,16 @@ pub enum ShellKind {
     Powershell,
 }
 
+#[derive(Debug, Subcommand)]
+pub enum ImportCommand {
+    /// Migra o projeto para Bean.toml e Bean.lock removendo os arquivos legados
+    Migrate(ImportArgs),
+    /// Migra o projeto para Bean.toml e Bean.lock mantendo os arquivos legados
+    Keep(ImportArgs),
+    /// Remove arquivos e diretórios legados do Maven/Gradle do projeto
+    Clean(ImportCleanArgs),
+}
+
 #[derive(Debug, Args)]
 pub struct ImportArgs {
     /// Diretório raiz do projeto a ser importado (padrão: diretório atual)
@@ -363,8 +377,11 @@ pub struct ImportArgs {
     /// Gera apenas o Bean.toml, sem disparar a resolução de dependências (Bean.lock)
     #[arg(long)]
     pub no_sync: bool,
+}
 
-    /// Mantém os arquivos originais (pom.xml / build.gradle*) no diretório (padrão: true)
-    #[arg(long, default_value_t = true, action = clap::ArgAction::SetTrue)]
-    pub keep_legacy: bool,
+#[derive(Debug, Args)]
+pub struct ImportCleanArgs {
+    /// Diretório raiz do projeto (padrão: diretório atual)
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
 }

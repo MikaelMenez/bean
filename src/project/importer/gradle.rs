@@ -60,6 +60,7 @@ pub(crate) fn import_gradle(root: &Path, is_kts: bool) -> Result<ExtractedProjec
 
     let jdk = detect_gradle_jdk(&cleaned);
     let kotlin = detect_gradle_kotlin(&cleaned);
+    let spring_boot = detect_gradle_spring_boot(&cleaned);
 
     let mut repositories = BTreeMap::new();
     if let Some(repos_block) = extract_brace_block(&cleaned, "repositories") {
@@ -74,6 +75,8 @@ pub(crate) fn import_gradle(root: &Path, is_kts: bool) -> Result<ExtractedProjec
             &deps_block,
             &vars,
             &catalog,
+            kotlin.as_deref(),
+            spring_boot.as_deref(),
             &mut dependencies,
             &mut dev_dependencies,
             &mut unmigrated_items,
@@ -406,6 +409,33 @@ fn detect_gradle_kotlin(content: &str) -> Option<String> {
     None
 }
 
+fn detect_gradle_spring_boot(content: &str) -> Option<String> {
+    for line in content.lines() {
+        let t = line.trim();
+        if t.contains("org.springframework.boot") && t.contains("version") {
+            if let Some(idx) = t.find("version") {
+                let rest = t[idx + "version".len()..].trim();
+                if let Some(v) = extract_quoted(rest) {
+                    return Some(v);
+                }
+            }
+        }
+    }
+    None
+}
+
+fn infer_managed_version<'a>(
+    group: &str,
+    kotlin_version: Option<&'a str>,
+    spring_boot_version: Option<&'a str>,
+) -> Option<&'a str> {
+    match group {
+        "org.springframework.boot" => spring_boot_version,
+        "org.jetbrains.kotlin" => kotlin_version,
+        _ => None,
+    }
+}
+
 fn detect_gradle_scala(content: &str, deps: &BTreeMap<String, DependencySpec>) -> Option<String> {
     for (coord, spec) in deps {
         if coord.starts_with("org.scala-lang:scala-library")
@@ -492,6 +522,8 @@ fn parse_dependencies_block(
     block: &str,
     vars: &HashMap<String, String>,
     catalog: &HashMap<String, (String, String)>,
+    kotlin_version: Option<&str>,
+    spring_boot_version: Option<&str>,
     dependencies: &mut BTreeMap<String, DependencySpec>,
     dev_dependencies: &mut BTreeMap<String, DependencySpec>,
     unmigrated_items: &mut Vec<String>,
@@ -544,6 +576,10 @@ fn parse_dependencies_block(
                 if let Some(v) = v_opt {
                     let v = interpolate_gradle(&v, vars);
                     target.insert(format!("{g}:{a}"), DependencySpec::Simple(v));
+                } else if let Some(v) =
+                    infer_managed_version(&g, kotlin_version, spring_boot_version)
+                {
+                    target.insert(format!("{g}:{a}"), DependencySpec::Simple(v.to_string()));
                 } else {
                     unmigrated_items.push(format!("Dependência sem versão: {g}:{a}"));
                 }
@@ -564,7 +600,13 @@ fn parse_dependencies_block(
                     target.insert(ga, DependencySpec::Simple(ver));
                 }
             } else if parts.len() == 2 {
-                unmigrated_items.push(format!("Dependência sem versão explícita: {coord}"));
+                if let Some(v) =
+                    infer_managed_version(parts[0], kotlin_version, spring_boot_version)
+                {
+                    target.insert(coord, DependencySpec::Simple(v.to_string()));
+                } else {
+                    unmigrated_items.push(format!("Dependência sem versão explícita: {coord}"));
+                }
             }
         }
     }

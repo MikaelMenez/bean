@@ -69,6 +69,10 @@ pub async fn compile_pipeline(
             OsString::from("-d"),
             output_dir.as_os_str().to_os_string(),
         ];
+        if let Some(target) = kotlin_jvm_target(&jdk.version) {
+            args.push(OsString::from("-jvm-target"));
+            args.push(OsString::from(target));
+        }
         if !cp_with_output.is_empty() {
             args.push(OsString::from("-cp"));
             args.push(join_cp(&cp_with_output)?);
@@ -338,6 +342,24 @@ fn format_argfile_token(raw: &str) -> String {
     }
     let escaped = normalized.replace('"', "\\\"");
     format!("\"{escaped}\"")
+}
+
+fn kotlin_jvm_target(jdk_version: &str) -> Option<String> {
+    let trimmed = jdk_version.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let major = if let Some(rest) = trimmed.strip_prefix("1.") {
+        rest.split(|c: char| !c.is_ascii_digit()).next()?
+    } else {
+        trimmed.split(|c: char| !c.is_ascii_digit()).next()?
+    };
+    let num: u32 = major.parse().ok()?;
+    if num <= 8 {
+        Some("1.8".to_string())
+    } else {
+        Some(num.to_string())
+    }
 }
 
 #[cfg(test)]

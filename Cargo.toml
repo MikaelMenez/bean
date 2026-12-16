@@ -1,6 +1,6 @@
 [package]
 name = "bean"
-version = "0.1.0"
+version = "0.2.1"
 edition = "2024"
 description = "Gerenciador de toolchains e ferramenta de build para o ecossistema JVM"
 
