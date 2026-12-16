@@ -16,6 +16,9 @@ pub enum BeanError {
     #[error("Especificação de JDK inválida: '{0}'. Use formatos como '21', 'temurin@21' ou 'zulu@17.0.13'.")]
     InvalidSpec(String),
 
+    #[error("{0}")]
+    InvalidInput(String),
+
     #[error("Ferramenta desconhecida: '{0}'. Ferramentas suportadas: kotlin, scala, clojure, groovy.")]
     UnsupportedTool(String),
 

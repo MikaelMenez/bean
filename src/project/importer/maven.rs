@@ -86,7 +86,7 @@ pub(crate) fn import_maven(root: &Path) -> Result<ExtractedProject, BeanError> {
         .properties
         .get("exec.mainClass")
         .cloned()
-        .or(extras.main_class)
+        .or(extras.main_class.clone())
         .map(|v| interpolate(&v, &props));
 
     let jdk = detect_jdk(&pom, &props);

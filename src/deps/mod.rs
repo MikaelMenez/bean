@@ -202,7 +202,7 @@ pub fn format_classpath(jars: &[PathBuf]) -> Result<OsString, BeanError> {
     std::env::join_paths(jars).map_err(BeanError::JoinPaths)
 }
 
-async fn sync_project_dependencies(
+pub(crate) async fn sync_project_dependencies(
     project_root: &Path,
     manifest: &Manifest,
     paths: &BeanPaths,
