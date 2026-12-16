@@ -1,0 +1,16 @@
+{
+  "manifest_hash": "f8c53789e85c882220d605827e2b67924e08be8968acb6785c811c642e3eb92e",
+  "lockfile_hash": "d85b7d3f69cdf44de2f27fcbe52b21a3cddd66cb42b5275aa67169ed89d6d6f4",
+  "jdk_id": "/home/mikael/.bean/jdks/temurin-25.0.5.1",
+  "compiler_args": [],
+  "files": {
+    "res:src/main/resources/application.yaml": {
+      "mtime_secs": 1797437892,
+      "sha256": "ecadc34e840e840858d31ae984fe6484d25d3270e236453007bcf26d8b970dbf"
+    },
+    "src:src/main/kotlin/com/example/demo/DemoApplication.kt": {
+      "mtime_secs": 1797437892,
+      "sha256": "47b1f828c274544b3a817fb07699474d93212fbd02bb758e3c326eb18ec204c2"
+    }
+  }
+}

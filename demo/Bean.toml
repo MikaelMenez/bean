@@ -1,0 +1,17 @@
+[project]
+name = "demo"
+version = "0.0.1-SNAPSHOT"
+group = "com.example"
+
+[toolchain]
+jdk = "temurin@25"
+kotlin = "2.4.21"
+
+[dependencies]
+"org.jetbrains.kotlin:kotlin-reflect" = "2.4.21"
+"org.springdoc:springdoc-openapi-starter-webmvc-ui" = "3.2.1"
+"org.springframework.boot:spring-boot-starter-webmvc" = "4.2.0"
+
+[dev-dependencies]
+"org.jetbrains.kotlin:kotlin-test-junit5" = "2.4.21"
+"org.springframework.boot:spring-boot-starter-webmvc-test" = "4.2.0"

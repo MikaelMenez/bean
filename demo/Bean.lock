@@ -1,0 +1,1049 @@
+# Este arquivo é gerado automaticamente pelo bean. Não edite manualmente.
+version = 1
+
+[[package]]
+group = "ch.qos.logback"
+artifact = "logback-classic"
+version = "1.6.6"
+scope = "compile"
+sha256 = "5230217ccba7a9d31dda1dd878e5606037a7972282c7d3f8eac1efa80e9463d9"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "ch.qos.logback:logback-core:1.6.6",
+    "org.slf4j:slf4j-api:2.0.20",
+]
+
+[[package]]
+group = "ch.qos.logback"
+artifact = "logback-core"
+version = "1.6.6"
+scope = "compile"
+sha256 = "5458415d5d58a97ab670632f9b2bdac2d6f7e0e11455b45dd4e64e90d12670ab"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "com.fasterxml"
+artifact = "classmate"
+version = "1.7.1"
+scope = "compile"
+sha256 = "cc3299e5df4fc24180e69477c890d07d38db79dd2decc0ef20e74a986897c0a1"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "com.fasterxml.jackson.core"
+artifact = "jackson-annotations"
+version = "2.22"
+scope = "compile"
+sha256 = "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "com.jayway.jsonpath"
+artifact = "json-path"
+version = "3.0.0"
+scope = "test"
+sha256 = "e4e49440701674ace75af44a98840d9e13f53b34aab280446707661318405dc8"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "net.minidev:json-smart:2.6.1",
+    "org.slf4j:slf4j-api:2.0.20",
+]
+
+[[package]]
+group = "com.vaadin.external.google"
+artifact = "android-json"
+version = "0.0.20131108.vaadin1"
+scope = "test"
+sha256 = "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "commons-logging"
+artifact = "commons-logging"
+version = "1.3.5"
+scope = "compile"
+sha256 = "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "io.micrometer"
+artifact = "micrometer-commons"
+version = "1.18.0"
+scope = "compile"
+sha256 = "5cdeac0b935d3d669f5f10c7e5eca4150dc20c4f31681efb9052d2a384b2f8b0"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.jspecify:jspecify:1.0.0"]
+
+[[package]]
+group = "io.micrometer"
+artifact = "micrometer-observation"
+version = "1.18.0"
+scope = "compile"
+sha256 = "b79fc1c35c67623ec4c40c5a6b50409c2c8085bc8d3b82267be09b96b9ccec77"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "io.micrometer:micrometer-commons:1.18.0",
+    "org.jspecify:jspecify:1.0.0",
+]
+
+[[package]]
+group = "io.swagger.core.v3"
+artifact = "swagger-annotations"
+version = "3.0.0"
+scope = "compile"
+sha256 = "74abdeba223f8038a0708c85b99596334bfb244393a7157c504bf404dfc0350b"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "io.swagger.core.v3"
+artifact = "swagger-core"
+version = "3.0.0"
+scope = "compile"
+sha256 = "398eb38f51e3d3b3142c58d5ea35f798b177b48ba894fa5fd65fece97381fc3c"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "com.fasterxml.jackson.core:jackson-annotations:2.22",
+    "io.swagger.core.v3:swagger-annotations:3.0.0",
+    "io.swagger.core.v3:swagger-models:3.0.0",
+    "jakarta.validation:jakarta.validation-api:3.1.1",
+    "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5",
+    "org.slf4j:slf4j-api:2.0.20",
+    "tools.jackson.core:jackson-databind:3.1.8",
+    "tools.jackson.dataformat:jackson-dataformat-yaml:3.1.8",
+]
+
+[[package]]
+group = "io.swagger.core.v3"
+artifact = "swagger-models"
+version = "3.0.0"
+scope = "compile"
+sha256 = "322e2c6a6daad6f9cd8d038fba3ff6fbf50e6f9064355f9b412fe8b4346494b5"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["com.fasterxml.jackson.core:jackson-annotations:2.22"]
+
+[[package]]
+group = "jakarta.activation"
+artifact = "jakarta.activation-api"
+version = "2.1.4"
+scope = "compile"
+sha256 = "c9db52100ce6c8aac95cc39075f95720d2e561b11f8051b81c121ad4effd7004"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "jakarta.annotation"
+artifact = "jakarta.annotation-api"
+version = "3.0.0"
+scope = "compile"
+sha256 = "b01f55552284cfb149411e64eabca75e942d26d2e1786b32914250e4330afaa2"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "jakarta.validation"
+artifact = "jakarta.validation-api"
+version = "3.1.1"
+scope = "compile"
+sha256 = "63ce00156388c365f3ac1be71fcfaf114682fc0c452020b5df6e7ec236e142ab"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "jakarta.xml.bind"
+artifact = "jakarta.xml.bind-api"
+version = "4.0.5"
+scope = "compile"
+sha256 = "5e489b6c874c4119e003ff1403db523ee3a8959ec499f3de29e77245efccf216"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["jakarta.activation:jakarta.activation-api:2.1.4"]
+
+[[package]]
+group = "net.bytebuddy"
+artifact = "byte-buddy"
+version = "1.18.3"
+scope = "test"
+sha256 = "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "net.bytebuddy"
+artifact = "byte-buddy-agent"
+version = "1.17.7"
+scope = "test"
+sha256 = "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "net.minidev"
+artifact = "accessors-smart"
+version = "2.6.1"
+scope = "test"
+sha256 = "05d0bbc1ca20163b8ed60a45596d95ed526a71732c47e5cc58e6454d6a5c9694"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.ow2.asm:asm:9.11.1"]
+
+[[package]]
+group = "net.minidev"
+artifact = "json-smart"
+version = "2.6.1"
+scope = "test"
+sha256 = "30f83e94e2ed0fe0e090b5d00fcae8bc0c95aa6883d3b9601ea67fc51418237e"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["net.minidev:accessors-smart:2.6.1"]
+
+[[package]]
+group = "org.apache.commons"
+artifact = "commons-lang3"
+version = "3.21.0"
+scope = "compile"
+sha256 = "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.apache.logging.log4j"
+artifact = "log4j-api"
+version = "2.26.1"
+scope = "compile"
+sha256 = "f1810a4704ccce019d02bba029dc02a4f2ac0c997f647b465e7d409c1927f822"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.apache.logging.log4j"
+artifact = "log4j-to-slf4j"
+version = "2.26.1"
+scope = "compile"
+sha256 = "6b10bc838a3c773b3fd02979c7ef4e7a443371fa89bda4415d89099bbee224df"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.apache.logging.log4j:log4j-api:2.26.1",
+    "org.slf4j:slf4j-api:2.0.20",
+]
+
+[[package]]
+group = "org.apache.tomcat.embed"
+artifact = "tomcat-embed-core"
+version = "11.0.27"
+scope = "compile"
+sha256 = "b71785ff101c0df501064b3e3b8c4a02e4f9cc3047a7fa686c41fc4edc2f0cb4"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.apache.tomcat.embed"
+artifact = "tomcat-embed-el"
+version = "11.0.27"
+scope = "compile"
+sha256 = "206d6c6b1b6ce67b1c9af9ed0f6f43b4dbbc26164dd47bb49b9aad1583191f33"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.apache.tomcat.embed"
+artifact = "tomcat-embed-websocket"
+version = "11.0.27"
+scope = "compile"
+sha256 = "cbcd7ed6d7428fa71af6572d541a3ef74ceff42dfc523273950fe586062dc60f"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.apache.tomcat.embed:tomcat-embed-core:11.0.27"]
+
+[[package]]
+group = "org.apiguardian"
+artifact = "apiguardian-api"
+version = "1.1.2"
+scope = "test"
+sha256 = "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.assertj"
+artifact = "assertj-core"
+version = "3.27.7"
+scope = "test"
+sha256 = "c4a445426c3c2861666863b842cc4ec7bbb1c4226fefd370b6d2fe83d6c4ff0f"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["net.bytebuddy:byte-buddy:1.18.3"]
+
+[[package]]
+group = "org.awaitility"
+artifact = "awaitility"
+version = "4.3.0"
+scope = "test"
+sha256 = "ee58568ea5945dcf988551501655183dc184e23e45a8e013fdfd9036194e6f7b"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.hamcrest:hamcrest:3.0"]
+
+[[package]]
+group = "org.hamcrest"
+artifact = "hamcrest"
+version = "3.0"
+scope = "test"
+sha256 = "5d66b6a4a680755cb6ed7cb104fa7835ef644667586ff0737adeb977c39ecdbc"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.hibernate.validator"
+artifact = "hibernate-validator"
+version = "9.1.6.Final"
+scope = "compile"
+sha256 = "cfd28c001c726db7a4ff68c25c8cfe4cf85af067cb068fca539c33d492339ff6"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "com.fasterxml:classmate:1.7.1",
+    "jakarta.validation:jakarta.validation-api:3.1.1",
+    "org.jboss.logging:jboss-logging:3.6.3.Final",
+]
+
+[[package]]
+group = "org.jboss.logging"
+artifact = "jboss-logging"
+version = "3.6.3.Final"
+scope = "compile"
+sha256 = "7c12ee575508f81e22b1db9334b969d0ec54ef0fd1dcba24eeab1a44235fc366"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.jetbrains"
+artifact = "annotations"
+version = "13.0"
+scope = "compile"
+sha256 = "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.jetbrains.kotlin"
+artifact = "kotlin-reflect"
+version = "2.4.21"
+scope = "compile"
+sha256 = "7c9e8bda3cafa85b65692065acd22578b2843292b4e4baa8361bdc9175746e88"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.jetbrains.kotlin:kotlin-stdlib:2.4.21"]
+
+[[package]]
+group = "org.jetbrains.kotlin"
+artifact = "kotlin-stdlib"
+version = "2.4.21"
+scope = "compile"
+sha256 = "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.jetbrains:annotations:13.0"]
+
+[[package]]
+group = "org.jetbrains.kotlin"
+artifact = "kotlin-test"
+version = "2.4.21"
+scope = "test"
+sha256 = "4b43f419bf41a9ede07094652db97b5034984a8cdc642f3c5b2bfd4767f6e365"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.jetbrains.kotlin:kotlin-stdlib:2.4.21"]
+
+[[package]]
+group = "org.jetbrains.kotlin"
+artifact = "kotlin-test-junit5"
+version = "2.4.21"
+scope = "test"
+sha256 = "488e12c6e5ce2ed9dacdebc5ab2582b938781e753eec6867b0e65f4e9d7d200d"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.jetbrains.kotlin:kotlin-test:2.4.21",
+    "org.junit.jupiter:junit-jupiter-api:5.10.1",
+    "org.junit.jupiter:junit-jupiter-engine:5.10.1",
+    "org.junit.platform:junit-platform-launcher:1.10.1",
+]
+
+[[package]]
+group = "org.jspecify"
+artifact = "jspecify"
+version = "1.0.0"
+scope = "compile"
+sha256 = "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.junit.jupiter"
+artifact = "junit-jupiter"
+version = "6.1.3"
+scope = "test"
+sha256 = "6b0a14075c74221de53047e363860b7d19fce802bebc152df2c35c4089c6c379"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.junit.jupiter:junit-jupiter-api:5.10.1",
+    "org.junit.jupiter:junit-jupiter-engine:5.10.1",
+    "org.junit.jupiter:junit-jupiter-params:6.1.3",
+]
+
+[[package]]
+group = "org.junit.jupiter"
+artifact = "junit-jupiter-api"
+version = "5.10.1"
+scope = "test"
+sha256 = "60d5c398c32dc7039b99282514ad6064061d8417cf959a1f6bd2038cc907c913"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.apiguardian:apiguardian-api:1.1.2",
+    "org.junit.platform:junit-platform-commons:1.10.1",
+    "org.opentest4j:opentest4j:1.3.0",
+]
+
+[[package]]
+group = "org.junit.jupiter"
+artifact = "junit-jupiter-engine"
+version = "5.10.1"
+scope = "test"
+sha256 = "02930dfe495f93fe70b26550ace3a28f7e1b900c84426c2e4626ce020c7282d6"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.apiguardian:apiguardian-api:1.1.2",
+    "org.junit.jupiter:junit-jupiter-api:5.10.1",
+    "org.junit.platform:junit-platform-engine:1.10.1",
+]
+
+[[package]]
+group = "org.junit.jupiter"
+artifact = "junit-jupiter-params"
+version = "6.1.3"
+scope = "test"
+sha256 = "05c51cedba2c06a9770707391e006cee825876937dea580b94a265ce145d4939"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.apiguardian:apiguardian-api:1.1.2",
+    "org.jspecify:jspecify:1.0.0",
+    "org.junit.jupiter:junit-jupiter-api:5.10.1",
+]
+
+[[package]]
+group = "org.junit.platform"
+artifact = "junit-platform-commons"
+version = "1.10.1"
+scope = "test"
+sha256 = "7d9855ee3f3f71f015eb1479559bf923783243c24fbfbd8b29bed8e8099b5672"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.apiguardian:apiguardian-api:1.1.2"]
+
+[[package]]
+group = "org.junit.platform"
+artifact = "junit-platform-engine"
+version = "1.10.1"
+scope = "test"
+sha256 = "baa48e470d6dee7369a0a8820c51da89c1463279eda6e13a304d11f45922c760"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.apiguardian:apiguardian-api:1.1.2",
+    "org.junit.platform:junit-platform-commons:1.10.1",
+    "org.opentest4j:opentest4j:1.3.0",
+]
+
+[[package]]
+group = "org.junit.platform"
+artifact = "junit-platform-launcher"
+version = "1.10.1"
+scope = "test"
+sha256 = "ded414c504e88d02270331071969084e1b2fd9bcf8443f35d44da2c6e3301bc2"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.apiguardian:apiguardian-api:1.1.2",
+    "org.junit.platform:junit-platform-engine:1.10.1",
+]
+
+[[package]]
+group = "org.mockito"
+artifact = "mockito-core"
+version = "5.24.0"
+scope = "test"
+sha256 = "97a1f835ad84075255aa37809e4379eff541273c02c6201cbad49bd5950932cd"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "net.bytebuddy:byte-buddy-agent:1.17.7",
+    "net.bytebuddy:byte-buddy:1.18.3",
+    "org.objenesis:objenesis:3.3",
+]
+
+[[package]]
+group = "org.mockito"
+artifact = "mockito-junit-jupiter"
+version = "5.24.0"
+scope = "test"
+sha256 = "904d4ba9769284739dd720eceffe3792a67e9c0e78d8a50ad46925283386e048"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.junit.jupiter:junit-jupiter-api:5.10.1",
+    "org.mockito:mockito-core:5.24.0",
+]
+
+[[package]]
+group = "org.objenesis"
+artifact = "objenesis"
+version = "3.3"
+scope = "test"
+sha256 = "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.opentest4j"
+artifact = "opentest4j"
+version = "1.3.0"
+scope = "test"
+sha256 = "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.ow2.asm"
+artifact = "asm"
+version = "9.11.1"
+scope = "test"
+sha256 = "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.skyscreamer"
+artifact = "jsonassert"
+version = "1.5.3"
+scope = "test"
+sha256 = "719095c07d4203961320da593441d8b3b643c18eb1d81aa98ea933bb7eb351ba"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["com.vaadin.external.google:android-json:0.0.20131108.vaadin1"]
+
+[[package]]
+group = "org.slf4j"
+artifact = "jul-to-slf4j"
+version = "2.0.20"
+scope = "compile"
+sha256 = "062249d0677a0e08039120a2292a8db064c69d04282bf562af2e54c53ff06976"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.slf4j:slf4j-api:2.0.20"]
+
+[[package]]
+group = "org.slf4j"
+artifact = "slf4j-api"
+version = "2.0.20"
+scope = "compile"
+sha256 = "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.snakeyaml"
+artifact = "snakeyaml-engine"
+version = "3.0.1"
+scope = "compile"
+sha256 = "0b638c8806112215e02e58e95cbd9e9a69d4bd540991f47553d053919994cc94"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.springdoc"
+artifact = "springdoc-openapi-starter-common"
+version = "3.2.1"
+scope = "compile"
+sha256 = "8580f0b9e6d68fdc52b974a3190714553a3434b9f10a0ae3ed89bfc41dbebb3e"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "io.swagger.core.v3:swagger-core:3.0.0",
+    "org.apache.commons:commons-lang3:3.21.0",
+    "org.springframework.boot:spring-boot-autoconfigure:4.2.0",
+    "org.springframework.boot:spring-boot-jackson:4.2.0",
+    "org.springframework.boot:spring-boot-starter:4.2.0",
+    "org.springframework.boot:spring-boot-validation:4.2.0",
+    "tools.jackson.dataformat:jackson-dataformat-yaml:3.1.8",
+]
+
+[[package]]
+group = "org.springdoc"
+artifact = "springdoc-openapi-starter-webmvc-api"
+version = "3.2.1"
+scope = "compile"
+sha256 = "e046d387c44e0c981bee91ba6106298f45d602d946e9e6fdc41b435a51e324fa"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springdoc:springdoc-openapi-starter-common:3.2.1",
+    "org.springframework.boot:spring-boot-web-server:4.2.0",
+    "org.springframework.boot:spring-boot-webmvc:4.2.0",
+]
+
+[[package]]
+group = "org.springdoc"
+artifact = "springdoc-openapi-starter-webmvc-ui"
+version = "3.2.1"
+scope = "compile"
+sha256 = "87519c6f6d2c0eafe95a7253d6b5fb913ac6524213c56b8b213c490286793741"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.1",
+    "org.webjars:swagger-ui:5.35.1",
+    "org.webjars:webjars-locator-lite:1.1.5",
+]
+
+[[package]]
+group = "org.springframework"
+artifact = "spring-aop"
+version = "7.1.0"
+scope = "compile"
+sha256 = "30832db7b40fe67a264b8a07734c731826d39c5cf7f3094371031ef2cd57932d"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework:spring-beans:7.1.0",
+    "org.springframework:spring-core:7.1.0",
+]
+
+[[package]]
+group = "org.springframework"
+artifact = "spring-beans"
+version = "7.1.0"
+scope = "compile"
+sha256 = "1bca5ec9840bd3d1d3b528170161c2eb263cb2614fdf07be433a023d826d4e8a"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.springframework:spring-core:7.1.0"]
+
+[[package]]
+group = "org.springframework"
+artifact = "spring-context"
+version = "7.1.0"
+scope = "compile"
+sha256 = "f55ed294901b43de40a74742dd3c900241540bbcd729c561c3679f76735ddc33"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "io.micrometer:micrometer-observation:1.18.0",
+    "org.springframework:spring-aop:7.1.0",
+    "org.springframework:spring-beans:7.1.0",
+    "org.springframework:spring-core:7.1.0",
+    "org.springframework:spring-expression:7.1.0",
+]
+
+[[package]]
+group = "org.springframework"
+artifact = "spring-core"
+version = "7.1.0"
+scope = "compile"
+sha256 = "f4781a7ef0eba4aa520a35d877bef72db7aa64cc7c9fe692d3bb4d1898aa778a"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "commons-logging:commons-logging:1.3.5",
+    "org.jspecify:jspecify:1.0.0",
+]
+
+[[package]]
+group = "org.springframework"
+artifact = "spring-expression"
+version = "7.1.0"
+scope = "compile"
+sha256 = "8f17a06baf7087911469dbcccc723ba4744cf4e5a0af0dc55af5dcb713a9d20e"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.springframework:spring-core:7.1.0"]
+
+[[package]]
+group = "org.springframework"
+artifact = "spring-test"
+version = "7.1.0"
+scope = "test"
+sha256 = "052d1526801edee13a6a04d48ab4d6d3cb08facea39f5772675f12496d6ad1a2"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.springframework:spring-core:7.1.0"]
+
+[[package]]
+group = "org.springframework"
+artifact = "spring-web"
+version = "7.1.0"
+scope = "compile"
+sha256 = "ef4359e641b60aeeb5d3d2cdb0de7d0bad1f37a5f2e47c51b908539475d5f833"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "io.micrometer:micrometer-observation:1.18.0",
+    "org.springframework:spring-beans:7.1.0",
+    "org.springframework:spring-core:7.1.0",
+]
+
+[[package]]
+group = "org.springframework"
+artifact = "spring-webmvc"
+version = "7.1.0"
+scope = "compile"
+sha256 = "0bff1971b95adae9a26d8f292a717912a4f9a3e0b077349f9aae7b23449255ee"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework:spring-aop:7.1.0",
+    "org.springframework:spring-beans:7.1.0",
+    "org.springframework:spring-context:7.1.0",
+    "org.springframework:spring-core:7.1.0",
+    "org.springframework:spring-expression:7.1.0",
+    "org.springframework:spring-web:7.1.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot"
+version = "4.2.0"
+scope = "compile"
+sha256 = "8c74737b2d6cc9fd3f7c8d0f7677fdef8e7b18ba484de571f867720e09f30661"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework:spring-context:7.1.0",
+    "org.springframework:spring-core:7.1.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-autoconfigure"
+version = "4.2.0"
+scope = "compile"
+sha256 = "08457337540344ea3878ed3d20d9a576f8392b4850b3147ca42e13d10f59d488"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.springframework.boot:spring-boot:4.2.0"]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-http-converter"
+version = "4.2.0"
+scope = "compile"
+sha256 = "f2bdcbeb09bd53321e9d334c8d599af8f0bdfb65caa85b51c1480398d119123f"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework.boot:spring-boot:4.2.0",
+    "org.springframework:spring-web:7.1.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-jackson"
+version = "4.2.0"
+scope = "compile"
+sha256 = "5a4a0b02353f299e92b100779b9ae40faa4b1a7a1b8ee7a6d0831536b72d4b5b"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework.boot:spring-boot:4.2.0",
+    "tools.jackson.core:jackson-databind:3.1.8",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-resttestclient"
+version = "4.2.0"
+scope = "test"
+sha256 = "338fb3091593647d59c3b62d43095fe0e4906661840a91762ec2335a3838dcd4"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework.boot:spring-boot-http-converter:4.2.0",
+    "org.springframework.boot:spring-boot-test:4.2.0",
+    "org.springframework:spring-web:7.1.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-servlet"
+version = "4.2.0"
+scope = "compile"
+sha256 = "2a9bda03dcc1e6ba278b0481a7c68cf51db4db2923339c00504cfa85892ff921"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework.boot:spring-boot:4.2.0",
+    "org.springframework:spring-web:7.1.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-starter"
+version = "4.2.0"
+scope = "compile"
+sha256 = "12d4d94b182555a6efe91bf69f1e5d8d1c94ea36e224e0a4c7339a987c3d0549"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "jakarta.annotation:jakarta.annotation-api:3.0.0",
+    "org.springframework.boot:spring-boot-autoconfigure:4.2.0",
+    "org.springframework.boot:spring-boot-starter-logging:4.2.0",
+    "org.yaml:snakeyaml:2.7",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-starter-jackson"
+version = "4.2.0"
+scope = "compile"
+sha256 = "78faa8d3f7bbc9ea7188afaa7b5a9dded210f73f7a4ff3bdf3c286a25a6c52b2"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework.boot:spring-boot-jackson:4.2.0",
+    "org.springframework.boot:spring-boot-starter:4.2.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-starter-jackson-test"
+version = "4.2.0"
+scope = "test"
+sha256 = "19b8ccaac62caabe1537d4af5dbbd5025fdf459077a3878e7a2a53d3f3e3d99d"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework.boot:spring-boot-starter-jackson:4.2.0",
+    "org.springframework.boot:spring-boot-starter-test:4.2.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-starter-logging"
+version = "4.2.0"
+scope = "compile"
+sha256 = "c0202b51c553043be6c0b9398ad4ece630180fec7b14bdff836a50e3b8c60779"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "ch.qos.logback:logback-classic:1.6.6",
+    "org.apache.logging.log4j:log4j-to-slf4j:2.26.1",
+    "org.slf4j:jul-to-slf4j:2.0.20",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-starter-test"
+version = "4.2.0"
+scope = "test"
+sha256 = "53bff439c6d918255428ee50ac62d201564f64a90da8ee164e8d6bcb3c93bb26"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "com.jayway.jsonpath:json-path:3.0.0",
+    "jakarta.xml.bind:jakarta.xml.bind-api:4.0.5",
+    "net.minidev:json-smart:2.6.1",
+    "org.assertj:assertj-core:3.27.7",
+    "org.awaitility:awaitility:4.3.0",
+    "org.hamcrest:hamcrest:3.0",
+    "org.junit.jupiter:junit-jupiter:6.1.3",
+    "org.mockito:mockito-core:5.24.0",
+    "org.mockito:mockito-junit-jupiter:5.24.0",
+    "org.skyscreamer:jsonassert:1.5.3",
+    "org.springframework.boot:spring-boot-starter:4.2.0",
+    "org.springframework.boot:spring-boot-test-autoconfigure:4.2.0",
+    "org.springframework.boot:spring-boot-test:4.2.0",
+    "org.springframework:spring-core:7.1.0",
+    "org.springframework:spring-test:7.1.0",
+    "org.xmlunit:xmlunit-core:2.14.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-starter-tomcat"
+version = "4.2.0"
+scope = "compile"
+sha256 = "26a39b43ece94508f67cf2551fa588f142e52a636698b5e22ed2dcb3a3f33153"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework.boot:spring-boot-starter-tomcat-runtime:4.2.0",
+    "org.springframework.boot:spring-boot-starter:4.2.0",
+    "org.springframework.boot:spring-boot-tomcat:4.2.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-starter-tomcat-runtime"
+version = "4.2.0"
+scope = "compile"
+sha256 = "d90fa8b91ddb0a88845383daf4bd3597c5be1c82fca10e4cb8633444baf5bd4f"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "jakarta.annotation:jakarta.annotation-api:3.0.0",
+    "org.apache.tomcat.embed:tomcat-embed-core:11.0.27",
+    "org.apache.tomcat.embed:tomcat-embed-el:11.0.27",
+    "org.apache.tomcat.embed:tomcat-embed-websocket:11.0.27",
+    "org.springframework.boot:spring-boot-tomcat:4.2.0",
+    "org.springframework.boot:spring-boot-web-server:4.2.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-starter-webmvc"
+version = "4.2.0"
+scope = "compile"
+sha256 = "0f67d533d1475c6e190eb342aec918eded8543620fe799ff608bbb34fbd7b0f3"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework.boot:spring-boot-http-converter:4.2.0",
+    "org.springframework.boot:spring-boot-starter-jackson:4.2.0",
+    "org.springframework.boot:spring-boot-starter-tomcat:4.2.0",
+    "org.springframework.boot:spring-boot-starter:4.2.0",
+    "org.springframework.boot:spring-boot-webmvc:4.2.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-starter-webmvc-test"
+version = "4.2.0"
+scope = "test"
+sha256 = "21a0e132f147aa65b0ddf99307ced2a14b9c9565af89437f04ebd51659cf5d72"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework.boot:spring-boot-resttestclient:4.2.0",
+    "org.springframework.boot:spring-boot-starter-jackson-test:4.2.0",
+    "org.springframework.boot:spring-boot-starter-test:4.2.0",
+    "org.springframework.boot:spring-boot-starter-webmvc:4.2.0",
+    "org.springframework.boot:spring-boot-webmvc-test:4.2.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-test"
+version = "4.2.0"
+scope = "test"
+sha256 = "052136ac95da493e5f320cceb9158cb76ca862cdfbc795d2f215be820ec2543b"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework.boot:spring-boot:4.2.0",
+    "org.springframework:spring-test:7.1.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-test-autoconfigure"
+version = "4.2.0"
+scope = "test"
+sha256 = "41648749f2a6cf5d9156b3ce236180828946be808eb5d83cc5a559c6eb62a855"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.springframework.boot:spring-boot-test:4.2.0"]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-tomcat"
+version = "4.2.0"
+scope = "compile"
+sha256 = "ed43f79debac1dab730c1a7488d3ef65adf251a2f98fc8c78494222d1966eb1b"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "jakarta.annotation:jakarta.annotation-api:3.0.0",
+    "org.apache.tomcat.embed:tomcat-embed-core:11.0.27",
+    "org.springframework.boot:spring-boot-web-server:4.2.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-validation"
+version = "4.2.0"
+scope = "compile"
+sha256 = "21906e9ec2a6dd2178beeaefc0443122612b808bd2291d5298830c51c7e68bd4"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.apache.tomcat.embed:tomcat-embed-el:11.0.27",
+    "org.hibernate.validator:hibernate-validator:9.1.6.Final",
+    "org.springframework.boot:spring-boot:4.2.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-web-server"
+version = "4.2.0"
+scope = "compile"
+sha256 = "38f2cfe620bc71a7bccc830427cb49d1e668503702f84c7aa29a3bc21bf3b1bf"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework.boot:spring-boot:4.2.0",
+    "org.springframework:spring-web:7.1.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-webmvc"
+version = "4.2.0"
+scope = "compile"
+sha256 = "77b45cde534b64eac289f5b6916ea9a840d2ca1872d22cd41ea683eabab39fce"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework.boot:spring-boot-http-converter:4.2.0",
+    "org.springframework.boot:spring-boot-servlet:4.2.0",
+    "org.springframework:spring-web:7.1.0",
+    "org.springframework:spring-webmvc:7.1.0",
+]
+
+[[package]]
+group = "org.springframework.boot"
+artifact = "spring-boot-webmvc-test"
+version = "4.2.0"
+scope = "test"
+sha256 = "360c483edc3e08a848b40b577f8e292cf38be0939d0d8de0cd502593c38ad453"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.springframework.boot:spring-boot-http-converter:4.2.0",
+    "org.springframework.boot:spring-boot-test-autoconfigure:4.2.0",
+    "org.springframework.boot:spring-boot-web-server:4.2.0",
+    "org.springframework.boot:spring-boot-webmvc:4.2.0",
+]
+
+[[package]]
+group = "org.webjars"
+artifact = "swagger-ui"
+version = "5.35.1"
+scope = "compile"
+sha256 = "745a149abc9f1f40cc65ae242dd8825a44946063fe6d6cd84cddb7d5d7933593"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.webjars"
+artifact = "webjars-locator-lite"
+version = "1.1.5"
+scope = "compile"
+sha256 = "bc1f179e84dec24525110527a6afaed7e2c1546cb18d5f7966cba9fc3e62f4cf"
+repository = "https://repo1.maven.org/maven2"
+dependencies = ["org.jspecify:jspecify:1.0.0"]
+
+[[package]]
+group = "org.xmlunit"
+artifact = "xmlunit-core"
+version = "2.14.0"
+scope = "test"
+sha256 = "93f975e2bb1e35db5a88c687e7899fd850e7c6d883a2afa011adcd7a671eb724"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "org.yaml"
+artifact = "snakeyaml"
+version = "2.7"
+scope = "compile"
+sha256 = "2e194eba45a67dee19a4e272f4a04b18de8054e9f598b094382f6dae0b0e4b5e"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "tools.jackson.core"
+artifact = "jackson-core"
+version = "3.1.8"
+scope = "compile"
+sha256 = "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471"
+repository = "https://repo1.maven.org/maven2"
+dependencies = []
+
+[[package]]
+group = "tools.jackson.core"
+artifact = "jackson-databind"
+version = "3.1.8"
+scope = "compile"
+sha256 = "2e7583c96f3eaf11591a727c75278b25a0f1227d29a7c5e8306f252f441bfb58"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "com.fasterxml.jackson.core:jackson-annotations:2.22",
+    "tools.jackson.core:jackson-core:3.1.8",
+]
+
+[[package]]
+group = "tools.jackson.dataformat"
+artifact = "jackson-dataformat-yaml"
+version = "3.1.8"
+scope = "compile"
+sha256 = "d9af45708a554b36a79eff6ca3f6740bffb5a1e9e64294dd91aff329996917a4"
+repository = "https://repo1.maven.org/maven2"
+dependencies = [
+    "org.snakeyaml:snakeyaml-engine:3.0.1",
+    "tools.jackson.core:jackson-core:3.1.8",
+    "tools.jackson.core:jackson-databind:3.1.8",
+]
